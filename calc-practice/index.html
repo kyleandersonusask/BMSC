@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BMSC 240 Calculation Practice</title>
+<style>
+:root{--ink:#1d2433;--muted:#566070;--line:#d6dbe3;--bg:#f5f6f8;--card:#fff;--accent:#1f6f4a;--accent2:#185a3c;--ok:#1d6b38;--okbg:#e8f5ec;--bad:#9b2420;--badbg:#fbecea;--warn:#7a5100;--warnbg:#fff3d9;--code:#eef1f5}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+h1,h2,h3{line-height:1.25}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:6px;padding:.4em .8em}
+button:hover{border-color:#a9b2c0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #7fb69a;outline-offset:2px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.primary:hover{background:var(--accent2)}
+button.linkish{border:none;background:none;color:var(--accent);text-decoration:underline;padding:.4em .3em}
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top .wrap{max-width:1500px;margin:0 auto;padding:14px 24px}
+.top h1{margin:0;font-size:1.4rem}
+.top p{margin:.25em 0 0;color:var(--muted);max-width:70em}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr) 360px;gap:20px;padding:20px 24px;max-width:1500px;margin:0 auto;align-items:start}
+@media (max-width:1250px){.layout{grid-template-columns:260px minmax(0,1fr)}.side{grid-column:1/-1}}
+@media (max-width:820px){.layout{grid-template-columns:1fr;padding:14px}}
+.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.panel{padding:14px 16px}
+.card{padding:18px 20px}
+#topics h2,.side h2{font-size:1.05rem;margin:0 0 .5em}
+#topicBox>summary{cursor:pointer;list-style:none}
+#topicBox>summary::-webkit-details-marker{display:none}
+#topicBox>summary h2{display:inline}
+#topicBox>summary::after{content:' (show/hide)';font-size:.8rem;color:var(--muted)}
+@media (min-width:821px){#topicBox>summary{pointer-events:none}#topicBox>summary::after{content:''}}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.presets button{font-size:.88rem;padding:.3em .6em}
+.hint{font-size:.85rem;color:var(--muted);margin:.3em 0 .6em}
+fieldset.mod{border:none;border-top:1px solid var(--line);margin:0;padding:.55em 0 .35em}
+fieldset.mod legend{padding:0;font-size:.92rem}
+fieldset.mod ul{list-style:none;margin:.3em 0 0;padding:0 0 0 1.55em}
+fieldset.mod li{font-size:.88rem;margin:.12em 0}
+fieldset.mod label{display:flex;gap:.45em;align-items:flex-start;cursor:pointer}
+fieldset.mod input{margin-top:.3em;flex:none}
+.modtitle{color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.toolbar .primary{font-size:1.05rem;padding:.55em 1.1em}
+.codeform{display:flex;gap:6px;align-items:center;font-size:.9rem}
+.codeform input{width:12em;padding:.35em .5em;border:1px solid var(--line);border-radius:6px}
+.msg{min-height:1.2em;margin:0 0 8px;color:var(--bad);font-size:.92rem}
+.empty ol{padding-left:1.3em}
+.empty li{margin:.3em 0}
+.qhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.qhead h2{margin:.1em 0 0;font-size:1.25rem}
+.qmeta{margin:0;color:var(--muted);font-size:.88rem}
+.qcode{margin:0;font-size:.85rem;color:var(--muted)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+code{background:var(--code);padding:.1em .35em;border-radius:4px}
+.passage{font-size:1.02rem}
+.passage p{margin:.5em 0}
+.passage table{border-collapse:collapse;margin:.6em 0;font-size:.95rem}
+.passage th,.passage td{border:1px solid var(--line);padding:.3em .7em;text-align:center}
+.passage th{background:#f0f2f5}
+.seq{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.06em;background:var(--code);padding:.1em .4em;border-radius:4px;white-space:nowrap}
+.part{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
+.prompt{margin:0 0 .5em}
+.ansrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ans{width:13em;padding:.45em .6em;border:1px solid #b8c0cc;border-radius:6px;font-size:1.05rem}
+.unit{color:var(--muted);min-width:2em}
+.fb{margin:.5em 0 0;padding:0;min-height:0}
+.fb.ok,.fb.bad,.fb.warn{padding:.5em .75em;border-radius:6px}
+.fb.ok{background:var(--okbg);color:var(--ok);border:1px solid #b9dcc4}
+.fb.bad{background:var(--badbg);color:var(--bad);border:1px solid #efc4c0}
+.fb.warn{background:var(--warnbg);color:var(--warn);border:1px solid #f0d699}
+.sol{margin-top:10px;background:#f8f9fb;border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.sol h3{margin:.1em 0 .4em;font-size:1rem}
+.steps{margin:0;padding-left:1.4em}
+.steps li{margin:.35em 0}
+.steps li.final{list-style:none;margin-left:-1.4em;margin-top:.6em;padding-top:.5em;border-top:1px solid var(--line)}
+.note{font-size:.9rem;color:var(--muted);margin:.5em 0 0}
+.qfoot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);margin-top:18px;padding-top:12px}
+.qfoot p{margin:0;font-size:.85rem;color:var(--muted);max-width:42em}
+.score{color:var(--muted);font-size:.9rem;margin:10px 2px}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;font-size:.95em}
+.frac>span{line-height:1.3;padding:0 .25em}
+.frac>span:first-child{border-bottom:1px solid currentColor}
+.side{display:flex;flex-direction:column;gap:16px}
+.scraphead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.scraphead h2{margin:0}
+.tabs{display:flex;gap:4px}
+.tabs button{font-size:.85rem;padding:.25em .7em}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#scrapText{width:100%;min-height:300px;resize:vertical;border:1px solid #b8c0cc;border-radius:6px;padding:.6em;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.95rem;line-height:1.5}
+#sketch{display:block;width:100%;height:340px;border:1px solid #b8c0cc;border-radius:6px;background:#fff;touch-action:none;cursor:crosshair}
+.drawtools{display:flex;gap:6px;margin-top:6px}
+.drawtools button{font-size:.85rem;padding:.25em .7em}
+.drawtools button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sheet summary{cursor:pointer;font-weight:600}
+.fs{display:grid;grid-template-columns:auto 1fr;gap:.25em .8em;margin:.7em 0;font-size:.95rem}
+.fs dt{font-weight:600}
+.fs dd{margin:0}
+.sheet h3{font-size:.92rem;margin:1em 0 .3em}
+.sheet ul{margin:0;padding-left:1.2em;font-size:.88rem}
+.sheet li{margin:.2em 0}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+footer.page{max-width:1500px;margin:0 auto;padding:4px 24px 30px;color:var(--muted);font-size:.85rem}
+footer.page p{margin:.3em 0;max-width:80em}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="top"><div class="wrap">
+<h1>BMSC 240 Calculation Practice</h1>
+<p>Random practice questions for the calculations in BMSC 240. Choose topics, generate a question, work it out with your own calculator, check your answer, then compare your method with the worked solution.</p>
+</div></header>
+
+<div class="layout">
+<aside class="panel" id="topics" aria-label="Topics">
+<details id="topicBox" open>
+<summary><h2>Topics</h2></summary>
+<div class="presets">
+<button type="button" data-preset="midterm">Midterm (Modules 1–5)</button>
+<button type="button" data-preset="all">All modules</button>
+<button type="button" data-preset="none">Clear</button>
+</div>
+<p class="hint" id="topicCount"></p>
+<div id="topicList"></div>
+</details>
+</aside>
+
+<main>
+<div class="toolbar">
+<button type="button" id="genBtn" class="primary">Generate a random question</button>
+<form id="codeForm" class="codeform">
+<label for="codeIn">Question code</label>
+<input id="codeIn" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. hh_dry-482913">
+<button type="submit">Load</button>
+</form>
+</div>
+<p id="msg" class="msg" role="status"></p>
+<section id="empty" class="card empty">
+<h2>How to use this page</h2>
+<ol>
+<li>Choose topics in the Topics panel. <b>Midterm</b> selects the Module 1–5 calculations. <b>All modules</b> adds Modules 6–10, which are on the formula sheet but taught after the midterm.</li>
+<li>Press <b>Generate a random question</b>. Each question uses new numbers.</li>
+<li>Use the scrap area (type or sketch) and your own calculator. Values such as molar masses, pK<sub>a</sub> values and absorptivities are given in each question.</li>
+<li>Type your answer and press <b>Check</b> (or Enter). Answers such as <code>2.37</code>, <code>4.70e4</code> and <code>4.70 x 10^4</code> all work.</li>
+<li>Open the worked solution to compare your method, step by step. If an answer is wrong in a common way (for example, a forgotten dilution factor), the feedback says so.</li>
+</ol>
+<p>Every question has a code. If you want to ask about a question, send the code to your TA or instructor; loading the code shows exactly the same question.</p>
+</section>
+<article id="qcard" class="card" hidden></article>
+<p id="score" class="score"></p>
+</main>
+
+<aside class="side" id="side">
+<section class="panel">
+<div class="scraphead"><h2>Scrap work</h2>
+<div class="tabs" role="tablist" aria-label="Scrap work mode">
+<button type="button" role="tab" id="tabType" aria-selected="true" aria-controls="scrapText">Type</button>
+<button type="button" role="tab" id="tabDraw" aria-selected="false" aria-controls="drawWrap">Sketch</button>
+</div></div>
+<textarea id="scrapText" aria-label="Scrap work" placeholder="Not graded. Cleared when you load a new question."></textarea>
+<div id="drawWrap" hidden>
+<canvas id="sketch" aria-label="Sketch pad for scrap work"></canvas>
+<div class="drawtools">
+<button type="button" id="penBtn" aria-pressed="true">Pen</button>
+<button type="button" id="eraseBtn" aria-pressed="false">Eraser</button>
+<button type="button" id="undoBtn">Undo</button>
+<button type="button" id="clearBtn">Clear</button>
+</div>
+</div>
+</section>
+<details class="panel sheet" open>
+<summary>Formula sheet (as printed on the exams)</summary>
+<dl class="fs">
+<dt>Spec</dt><dd>A = εlc &nbsp;&nbsp; A = log[1/T]</dd>
+<dt>Buffers</dt><dd>pH = pK<sub>a</sub> + log[B/A]</dd>
+<dt>Microscopy</dt><dd>r = 0.61λ/NA</dd>
+<dt>Solutions</dt><dd>n = m/MM &nbsp; n = c·v &nbsp; c<sub>1</sub>v<sub>1</sub> = c<sub>2</sub>v<sub>2</sub></dd>
+<dt>Chromatography</dt><dd>K<sub>av</sub> = (V<sub>e</sub> − V<sub>o</sub>) / (V<sub>t</sub> − V<sub>o</sub>)</dd>
+<dt>PCR</dt><dd>copy# = (2<sup>n</sup> − 2n)x</dd>
+<dt></dt><dd>T<sub>m</sub> = 2 °C (A+T) + 4 °C (G+C)</dd>
+</dl>
+<h3>Also used in the course (not on the sheet)</h3>
+<ul>
+<li>pH = −log[H<sup>+</sup>]; [H<sup>+</sup>][OH<sup>−</sup>] = 10<sup>−14</sup></li>
+<li>% base = (B/A) ÷ (1 + B/A); % acid = 1 ÷ (1 + B/A)</li>
+<li>pI = average of the two pK<sub>a</sub> values on either side of the neutral form</li>
+<li>w/v % = g per 100 mL; v/v % = mL per 100 mL; C<sub>1</sub> = C<sub>2</sub> × DF</li>
+<li>Each D = a 1-log (90%) reduction in viability</li>
+<li>NA = n sin θ</li>
+<li>[DNA] (µg/mL) = A<sub>260</sub> × DF × 50</li>
+<li>E. coli in this course: A<sub>600</sub> of 1.0 = 1 × 10<sup>9</sup> cfu/mL</li>
+<li>cfu/mL = colonies ÷ volume plated (mL) × dilution factor; use plates with 25–250 colonies</li>
+<li>N = N<sub>0</sub> × 2<sup>n</sup>, where n = time ÷ doubling time</li>
+<li>Therapeutic index = toxic dose ÷ effective dose</li>
+<li>v<sub>0</sub> = Δ[P]/Δt; v<sub>0</sub> = V<sub>max</sub>[S] / (K<sub>m</sub> + [S])</li>
+<li>Lineweaver-Burk: y-intercept = 1/V<sub>max</sub>; slope = K<sub>m</sub>/V<sub>max</sub>; x-intercept = −1/K<sub>m</sub></li>
+<li>1 U = 1 µmol/min; activity = U/mL; specific activity = U/mg</li>
+<li>Yield = total activity after ÷ total activity before; purification (fold) = specific activity after ÷ before</li>
+<li>V<sub>t</sub> = πr<sup>2</sup>h; Lab 6: V<sub>o</sub> ≈ 0.37 × V<sub>t</sub></li>
+<li>R<sub>f</sub> = band distance ÷ dye-front distance</li>
+<li>Average spacing of an N-bp recognition site ≈ 4<sup>N</sup> bp</li>
+<li>PCR extension time ≈ 1 minute per kb of product</li>
+</ul>
+</details>
+</aside>
+</div>
+
+<footer class="page">
+<p>Answers are accepted if they match the key within rounding: about ±1.5%, or the stated decimal places for pH, K<sub>av</sub>, A<sub>260</sub>/A<sub>280</sub> and similar values. Whole-number answers must match exactly.</p>
+<p>The worked solutions show intermediate values to four significant figures; the key is calculated without rounding until the last step.</p>
+</footer>
+</div>
+
+<script>
+"use strict";
+(function(){
+/* ================= numbers & formatting ================= */
+function clean(x){return Number(Number(x).toPrecision(12));}
+function ex10(x){x=Math.abs(x);let e=Math.floor(Math.log10(x));const m=x/Math.pow(10,e);if(m>=10-1e-9)e++;else if(m<1-1e-12)e--;return e;}
+function group(s){let neg=false;if(s.charAt(0)==='-'){neg=true;s=s.slice(1);}const pr=s.split('.');let i=pr[0];if(i.length>=4)i=i.replace(/\B(?=(\d{3})+(?!\d))/g,',');return (neg?'−':'')+i+(pr.length>1?'.'+pr[1]:'');}
+function art(x,cap){const s=String(x).replace(/<[^>]+>/g,'').replace(/,/g,'').trim();let an=/^[aeiou]/i.test(s);if(/^\d/.test(s)){const ip=s.split('.')[0];an=/^8/.test(s)||(/^1[18]/.test(ip)&&[2,5,8].indexOf(ip.length)>=0);}const w=an?'an':'a';return cap?'A'+w.slice(1):w;}
+function p10(e){return '10<sup>'+(e<0?'−'+(-e):e)+'</sup>';}
+function rnd(x,d){x=clean(x);const s=String(Math.abs(x));if(/e/i.test(s))return x.toFixed(d);const r=Math.round(Number(s+'e'+d));return ((x<0?-1:1)*Number(r+'e-'+d)).toFixed(d);}
+function fx(x,d){if(Math.abs(x)<0.5*Math.pow(10,-d))x=0;return group(rnd(x,d));}
+function sciParts(x,d){if(x===0)return[0,0];let e=ex10(x);let m=Number(rnd(x/Math.pow(10,e),d));if(Math.abs(m)>=10){m=Number(rnd(m/10,d));e+=1;}return[m,e];}
+function sci(x,d){const a=sciParts(x,d);return (a[0]<0?'−':'')+Math.abs(a[0]).toFixed(d)+' × '+p10(a[1]);}
+function sig(x,n){if(x===0)return '0';const r=Number(x.toPrecision(n));const e=ex10(r);if(e>=6||e<=-4)return sci(r,n-1);return fx(r,Math.max(0,n-1-e));}
+function n4(x){return sig(x,4);}
+function gv(x){x=clean(x);if(x!==0&&(Math.abs(x)<1e-4||Math.abs(x)>=1e7)){const e=ex10(x);const m=clean(x/Math.pow(10,e));return (m<0?'−':'')+String(Math.abs(m))+' × '+p10(e);}return group(String(x));}
+function dp3(x){if(!x)return{t:'dp',d:2};return{t:'dp',d:Math.min(4,Math.max(0,2-ex10(x)))};}
+const DP=d=>({t:'dp',d:d}), SCI2={t:'sci',d:2}, INT={t:'int'}, SF3={t:'sf',n:3};
+function cntFmt(x){return x<1e5?DP(0):SCI2;}
+const WORDS=['zero','one','two','three','four','five'];
+function precText(f){
+  if(f.t==='dp')return f.d===0?'to the nearest whole number':'to '+WORDS[f.d]+' decimal place'+(f.d>1?'s':'');
+  if(f.t==='sci')return 'in scientific notation to '+WORDS[f.d]+' decimal places, e.g., 3.48 × 10<sup>4</sup>';
+  if(f.t==='int')return 'as a whole number';
+  return 'to '+WORDS[f.n]+' significant figures';
+}
+function fmtAns(x,f){if(f.t==='dp')return fx(x,f.d);if(f.t==='sci')return sci(x,f.d);if(f.t==='int')return group(String(Math.round(x)));return sig(x,f.n);}
+function withUnit(s,u){if(!u)return s;if(u==='%')return s+'%';return s+' '+u;}
+function promptHtml(p){let inner='';if(p.unit==='%')inner='as a percentage, ';else if(p.unit)inner='in '+p.unit+', ';return p.q+' ('+inner+precText(p.fmt)+').';}
+function frac(a,b){return '<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>';}
+function volText(mL){return mL===1000?'1.00 L':gv(mL)+' mL';}
+function concText(M){return M<0.1?gv(clean(M*1000))+' mM':gv(M)+' M';}
+function cMolL(M){return M<0.1?gv(clean(M*1000))+' mM = '+gv(M)+' mol/L':gv(M)+' mol/L';}
+const LOG10_2=Math.log10(2);
+
+/* ================= grading ================= */
+function halfUnit(v,f){if(f.t==='dp')return 0.5*Math.pow(10,-f.d);if(f.t==='sci'){if(v===0)return 0;const a=sciParts(v,f.d);return 0.5*Math.pow(10,a[1]-f.d);}if(f.t==='sf'){if(v===0)return 0;return 0.5*Math.pow(10,ex10(v)-f.n+1);}return 0;}
+function tolOf(v,p){if(p.fmt.t==='int')return 1e-9;const h=halfUnit(v,p.fmt);const t=(p.tolAbs!==undefined)?Math.max(p.tolAbs,h):Math.max(0.015*Math.abs(v),h);return t*(1+1e-9)+1e-12;}
+function closeOf(p){if(p.fmt.t==='int')return 0;const t=tolOf(p.ans,p);return p.tolAbs!==undefined?4*t:Math.max(0.05*Math.abs(p.ans),3*t);}
+function mistTol(v,p){if(p.fmt.t==='int')return 1e-9;if(p.tolAbs!==undefined)return Math.max(p.tolAbs,halfUnit(v,p.fmt))*(1+1e-9)+1e-12;const h=v===0?0:0.5*Math.pow(10,ex10(v)-2);return Math.max(0.015*Math.abs(v),h)*(1+1e-9)+1e-12;}
+function grade(p,x){
+  if(Math.abs(x-p.ans)<=tolOf(p.ans,p))return{k:'ok'};
+  for(const m of p.mistakes){if(Math.abs(x-m.v)<=mistTol(m.v,p))return{k:'mistake',why:m.why};}
+  if(Math.abs(x-p.ans)<=closeOf(p))return{k:'close'};
+  return{k:'wrong'};
+}
+/* Returns false if a known wrong method lands so close to the key that it would be graded correct or "close";
+   the question is then regenerated. Mistakes that give exactly the key (the slip happens not to matter) are dropped.
+   Mistakes that give the same number are merged into one message. */
+function finalizePart(p){
+  const kept=[],near=Math.max(3*tolOf(p.ans,p),closeOf(p));
+  for(const m of (p.mistakes||[])){
+    if(typeof m.v!=='number'||!isFinite(m.v))continue;
+    const dv=Math.abs(m.v-p.ans);
+    if(dv<=1e-9*Math.max(1,Math.abs(p.ans)))continue;
+    if(dv<=Math.max(near,3*mistTol(m.v,p)))return false;
+    const dup=kept.find(k=>Math.abs(k.v-m.v)<=Math.max(mistTol(k.v,p),mistTol(m.v,p)));
+    if(dup){if(dup.why.indexOf(m.why)<0)dup.why+=' (Another error gives the same number: '+m.why+')';continue;}
+    kept.push({v:m.v,why:m.why});
+  }
+  p.mistakes=kept;return true;
+}
+const SUPS={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
+function parseAnswer(raw){
+  if(raw==null)return null;let s=String(raw).trim();if(!s)return null;
+  s=s.replace(/[−‒–—﹣－]/g,'-').replace(/[×✕✖]/g,'x');
+  s=s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g,m=>'^'+m.split('').map(c=>SUPS[c]).join(''));
+  s=s.replace(/(\d),(?=\d{3}(?!\d))/g,'$1');
+  s=s.replace(/(\d),(\d)/g,'$1.$2');
+  s=s.replace(/\s+/g,'');
+  let val,rest,m=s.match(/^10(?:\^|\*\*)\(?([+-]?\d+)\)?(.*)$/);
+  if(m){val=Math.pow(10,parseInt(m[1],10));rest=m[2];}
+  else{
+    m=s.match(/^([+-]?(?:\d+\.?\d*|\.\d+))(?:[eE]([+-]?\d+)|(?:x|X|\*\*|\*|·)10(?:\^|\*\*)\(?([+-]?\d+)\)?)?(.*)$/);
+    if(!m)return null;
+    val=parseFloat(m[1]);const e=(m[2]!==undefined)?m[2]:m[3];
+    if(e!==undefined)val*=Math.pow(10,parseInt(e,10));
+    rest=m[4];
+  }
+  if(rest&&/[0-9]/.test(rest))return null;
+  if(rest&&!/^[A-Za-zµμ°%\/·.\-]*$/.test(rest))return null;
+  return isFinite(val)?val:null;
+}
+
+/* ================= random numbers ================= */
+function mulberry32(a){return function(){a|=0;a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function Rng(seed){const f=mulberry32(seed);return{u:f,int:(a,b)=>a+Math.floor(f()*(b-a+1)),pick:arr=>arr[Math.floor(f()*arr.length)],step:(a,b,s)=>{const n=Math.round((b-a)/s);return clean(a+Math.floor(f()*(n+1))*s);}};}
+
+/* ================= question types ================= */
+const MODS={
+  M1:{name:'Module 1',title:'Experimental design & solution chemistry'},
+  M2:{name:'Module 2',title:'Microscopy & spectrophotometry'},
+  M4:{name:'Module 4',title:'Bacterial growth, counting & antibiotics'},
+  M5:{name:'Module 5',title:'Enzyme kinetics'},
+  M6:{name:'Module 6',title:'Protein purification & chromatography'},
+  M7:{name:'Module 7',title:'Protein gel electrophoresis'},
+  M9:{name:'Module 9',title:'Cutting, cloning & isolating DNA'},
+  M10:{name:'Module 10',title:'Polymerase chain reaction'}
+};
+const MIDTERM_MODS=['M1','M2','M4','M5'];
+const T=[],BY={};
+function def(o){T.push(o);BY[o.id]=o;}
+
+/* ---------- Module 1: solutions ---------- */
+const CHEMS=[
+ {n:'sodium chloride (NaCl)',s:'NaCl',mm:58.44,c:[0.1,0.15,0.5,1,2,4,5]},
+ {n:'potassium chloride (KCl)',s:'KCl',mm:74.55,c:[0.1,0.5,1,2]},
+ {n:'glucose',s:'glucose',mm:180.16,c:[0.05,0.1,0.2,0.5,1]},
+ {n:'sucrose',s:'sucrose',mm:342.30,c:[0.25,0.5,1]},
+ {n:'Tris base',s:'Tris base',mm:121.14,c:[0.05,0.1,0.5,1]},
+ {n:'magnesium chloride hexahydrate (MgCl<sub>2</sub>·6H<sub>2</sub>O)',s:'MgCl<sub>2</sub>·6H<sub>2</sub>O',mm:203.30,c:[0.01,0.02,0.05,0.1,1]},
+ {n:'calcium chloride dihydrate (CaCl<sub>2</sub>·2H<sub>2</sub>O)',s:'CaCl<sub>2</sub>·2H<sub>2</sub>O',mm:147.01,c:[0.05,0.1,0.5,1]},
+ {n:'disodium EDTA dihydrate',s:'disodium EDTA dihydrate',mm:372.24,c:[0.01,0.05,0.1,0.5]},
+ {n:'sodium hydroxide (NaOH)',s:'NaOH',mm:40.00,c:[0.1,0.2,1,5]},
+ {n:'glycine',s:'glycine',mm:75.07,c:[0.05,0.1,0.2]}];
+def({id:'molar',mod:'M1',name:'Molar solutions: mass or molarity',src:'L2: Making Solutions (n = m/MM, n = c·v)',gen(r){
+  const c=r.pick(CHEMS),M=r.pick(c.c),mL=r.pick([25,50,100,200,250,500,1000]),L=clean(mL/1000),mmS=fx(c.mm,2);
+  if(r.u()<0.65){
+    const n=M*L,m=n*c.mm;
+    return{p:{v:'mass',M:M,mL:mL,mm:c.mm},
+     passage:`<p>You need to make ${volText(mL)} of ${concText(M)} ${c.n}. The molar mass of ${c.s} is ${mmS} g/mol.</p>`,
+     parts:[{q:`Calculate the mass of ${c.s} to weigh out`,unit:'g',fmt:dp3(m),ans:m,steps:[
+      `Concentration in mol/L: c = ${cMolL(M)}`,
+      `Volume in litres: V = ${gv(mL)} mL ÷ 1000 = ${gv(L)} L`,
+      `Moles: n = c × V = ${gv(M)} mol/L × ${gv(L)} L = ${n4(n)} mol`,
+      `Mass: m = n × MM = ${n4(n)} mol × ${mmS} g/mol = ${n4(m)} g`],
+     mistakes:[{v:m*1000,why:'Your answer is 1000 times too large. With c in mol/L, the volume must be in litres (mL ÷ 1000).'},
+      {v:n/c.mm,why:'Your answer divides moles by the molar mass. Mass = moles × molar mass.'}]}]};
+  }
+  const raw=M*L*c.mm,dd=raw<1?3:2,m=clean(Number(raw.toFixed(dd)));if(m<=0)return null;
+  const n=m/c.mm,cm=n/L,inmM=cm<0.1,ans=inmM?cm*1000:cm,unit=inmM?'mM':'M';
+  return{p:{v:'molarity',m:m,mL:mL,mm:c.mm,inmM:inmM?1:0},
+   passage:`<p>A student dissolves ${fx(m,dd)} g of ${c.n} in water and makes the volume up to ${volText(mL)}. The molar mass of ${c.s} is ${mmS} g/mol.</p>`,
+   parts:[{q:'Calculate the concentration of the solution',unit:unit,fmt:dp3(ans),ans:ans,steps:[
+    `Moles: n = m ÷ MM = ${fx(m,dd)} g ÷ ${mmS} g/mol = ${n4(n)} mol`,
+    `Volume in litres: V = ${gv(mL)} mL ÷ 1000 = ${gv(L)} L`,
+    `c = n ÷ V = ${n4(n)} mol ÷ ${gv(L)} L = ${n4(cm)} mol/L`+(inmM?` = ${n4(cm*1000)} mM`:'')],
+   mistakes:[(inmM?{v:ans/1000,why:'Your answer is 1000 times too small. Check that you converted mol/L to mM (× 1000) and used the volume in litres.'}:{v:ans/1000,why:'Your answer is 1000 times too small. Divide moles by the volume in litres, not millilitres.'}),
+    (inmM?{v:ans/1e6,why:'Your answer is 10⁶ times too small: divide moles by the volume in litres (not mL), then convert mol/L to mM (× 1000).'}:{v:NaN,why:''}),
+    {v:(m*c.mm/L)*(inmM?1000:1),why:'Your answer multiplies mass by molar mass. Moles = mass ÷ molar mass.'}]}]};
+}});
+
+const WV=[{n:'glucose',p:[2,5,10,20]},{n:'NaCl',p:[0.85,0.9,2,5]},{n:'agar',p:[1.5]},{n:'SDS',p:[0.1,1,10]},{n:'sucrose',p:[10,20,30]},{n:'skim milk powder',p:[3,5]}];
+def({id:'pct',mod:'M1',name:'Percent solutions (w/v and v/v)',src:'L2: Making Solutions; Lab appendix: Basic Scientific Calculations',gen(r){
+  if(r.u()<0.5){
+    const s=r.pick(WV),pct=r.pick(s.p),mL=r.pick([50,100,150,200,250,300,400,500,750,1000]),g=pct*mL/100;
+    const mist=[{v:pct*mL,why:'w/v % is grams per 100 mL, so the mass is % × volume ÷ 100.'}];
+    if(mL!==1000)mist.push({v:pct*10,why:'That is the mass for 1 L. Scale to the volume you are making.'});
+    return{p:{v:'wv',pct:pct,mL:mL},passage:`<p>You need ${volText(mL)} of ${gv(pct)}% (w/v) ${s.n}.</p>`,
+     parts:[{q:`Calculate the mass of ${s.n} needed`,unit:'g',fmt:dp3(g),ans:g,steps:[
+      `w/v % is grams of solute per 100 mL of solution: ${gv(pct)}% (w/v) = ${gv(pct)} g per 100 mL`,
+      `Mass = ${gv(pct)} g/100 mL × ${gv(mL)} mL = ${n4(g)} g`],mistakes:mist}]};
+  }
+  const stock=r.pick([95,95,100]),tgt=r.pick([10,30,50,70,70,75,80]),V2=r.pick([100,200,250,400,500,1000]),V1=tgt*V2/stock;
+  const mist=[{v:stock*V2/tgt,why:'The ratio is upside down. V₁ = C₂V₂ ÷ C₁, and V₁ must be smaller than V₂.'}];
+  if(stock!==100)mist.push({v:tgt*V2/100,why:`This treats the stock as pure (100%) ethanol, but it is ${stock}%.`});
+  return{p:{v:'vv',stock:stock,tgt:tgt,V2:V2},passage:`<p>You need ${volText(V2)} of ${tgt}% (v/v) ethanol, made by diluting ${stock}% (v/v) ethanol with water.</p>`,
+   parts:[{q:`Calculate the volume of ${stock}% ethanol needed`,unit:'mL',fmt:dp3(V1),ans:V1,steps:[
+    `Use C₁V₁ = C₂V₂ with C₁ = ${stock}%, C₂ = ${tgt}% and V₂ = ${gv(V2)} mL`,
+    `V₁ = C₂V₂ ÷ C₁ = (${tgt}% × ${gv(V2)} mL) ÷ ${stock}% = ${n4(V1)} mL`,
+    `Then add water up to a final volume of ${gv(V2)} mL.`],mistakes:mist}]};
+}});
+
+const MSTOCKS=[{n:'NaCl',M:5},{n:'NaCl',M:4},{n:'KCl',M:2},{n:'Tris-HCl (pH 8.0)',M:1},{n:'MgCl<sub>2</sub>',M:1},{n:'EDTA (pH 8.0)',M:0.5},{n:'CaCl<sub>2</sub>',M:1}];
+const XSTOCKS=[{n:'TAE buffer',x:[10,50],V:[500,1000]},{n:'PBS',x:[10],V:[100,250,500,1000]},{n:'SSC',x:[20],V:[100,200,500]},{n:'SDS-PAGE running buffer',x:[10],V:[500,1000]}];
+def({id:'c1v1',mod:'M1',name:'Dilutions with C₁V₁ = C₂V₂',src:'L2: Solutions Continued; Lab 1 (standards)',gen(r){
+  const v=r.pick(['molar','mass','x','lab1']);
+  if(v==='molar'){
+    const s=r.pick(MSTOCKS),tgt=r.pick([1,2,5,10,20,25,50,100,150,250]),V2=r.pick([10,25,50,100,200,250,500]);
+    if(tgt/1000>s.M/5)return null;
+    const C2=clean(tgt/1000),V1=C2*V2/s.M,ul=V1<1,k=ul?1000:1,ans=V1*k,unit=ul?'µL':'mL';
+    return{p:{v:v,M1:s.M,tgt:tgt,V2:V2,ul:ul?1:0},passage:`<p>You have a ${gv(s.M)} M ${s.n} stock solution and need ${volText(V2)} of ${tgt} mM ${s.n}.</p>`,
+     parts:[{q:`Calculate the volume of the ${gv(s.M)} M stock needed`,unit:unit,fmt:dp3(ans),ans:ans,steps:[
+      `Put both concentrations in the same units: C₂ = ${tgt} mM = ${gv(C2)} M; C₁ = ${gv(s.M)} M`,
+      `C₁V₁ = C₂V₂, so V₁ = C₂V₂ ÷ C₁ = (${gv(C2)} M × ${gv(V2)} mL) ÷ ${gv(s.M)} M = ${n4(V1)} mL`+(ul?` = ${n4(V1*1000)} µL`:''),
+      `Add the stock to water to a final volume of ${gv(V2)} mL.`],
+     mistakes:[{v:s.M*V2/C2*k,why:'The ratio is upside down. V₁ = C₂V₂ ÷ C₁, so the stock volume must be smaller than the final volume.'},
+      {v:ans*1000,why:'Your answer is 1000 times too large. Convert mM to M (or M to mM) so C₁ and C₂ are in the same units.'},
+      {v:ans/1000,why:ul?'That is the volume in mL. The question asks for µL.':'That is the volume in litres. The question asks for mL.'},
+      {v:(V2-V1)*k,why:'That is the volume of water to add, not the volume of stock.'}]}]};
+  }
+  if(v==='mass'){
+    const S=r.pick([1,2,5,10,20]),W=r.pick([5,10,20,25,50,100]),V2=r.pick([1,2,5,10,20,50]);
+    if(W/1000>S/10)return null;
+    const C2=clean(W/1000),V1=C2*V2/S,ans=V1*1000;
+    return{p:{v:v,S:S,W:W,V2:V2},passage:`<p>Your dye stock is ${S} mg/mL. The working concentration needed is ${W} µg/mL, and you are making ${gv(V2)} mL of working solution.</p>`,
+     parts:[{q:'Calculate the volume of dye stock needed',unit:'µL',fmt:dp3(ans),ans:ans,steps:[
+      `Same units: C₂ = ${W} µg/mL = ${gv(C2)} mg/mL; C₁ = ${S} mg/mL`,
+      `V₁ = C₂V₂ ÷ C₁ = (${gv(C2)} mg/mL × ${gv(V2)} mL) ÷ ${S} mg/mL = ${n4(V1)} mL`,
+      `In µL: ${n4(V1)} mL × 1000 = ${n4(ans)} µL`],
+     mistakes:[{v:ans*1000,why:'Your answer is 1000 times too large. Convert µg/mL to mg/mL so both concentrations use the same units.'},
+      {v:S*V2/C2*1000,why:'The ratio is upside down. V₁ = C₂V₂ ÷ C₁.'},
+      {v:V1,why:'That is the volume in mL. The question asks for µL.'}]}]};
+  }
+  if(v==='x'){
+    const s=r.pick(XSTOCKS),X=r.pick(s.x),V2=r.pick(s.V),V1=V2/X,ul=V1<1,k=ul?1000:1,a1=V1*k,unit=ul?'µL':'mL',water=V2-V1;
+    return{p:{v:v,X:X,V2:V2,ul:ul?1:0},passage:`<p>${s.n.charAt(0).toUpperCase()+s.n.slice(1)} is supplied as a ${X}x stock. You need ${volText(V2)} of 1x ${s.n}.</p>`,
+     parts:[{q:`Calculate the volume of ${X}x stock needed`,unit:unit,fmt:dp3(a1),ans:a1,steps:[
+       `"${X}x" means ${X} times more concentrated than the working (1x) solution: C₁ = ${X}x, C₂ = 1x`,
+       `V₁ = C₂V₂ ÷ C₁ = (1x × ${gv(V2)} mL) ÷ ${X}x = ${n4(V1)} mL`+(ul?` = ${n4(a1)} µL`:'')],
+      mistakes:[{v:V2*X*k,why:'You multiplied by the concentration factor. The stock is more concentrated, so you need less of it: divide.'}]},
+      {q:'Calculate the volume of water to add',unit:'mL',fmt:dp3(water),ans:water,steps:[
+       `Water = V₂ − V₁ = ${gv(V2)} mL − ${n4(V1)} mL = ${n4(water)} mL`],
+      mistakes:[{v:V2,why:'The stock takes up part of the final volume. Subtract it: water = V₂ − V₁.'},{v:V1,why:'That is the stock volume, not the water volume.'}]}]};
+  }
+  const tgt=r.pick([5,10,15,20,25,30]),V1=tgt*3/250,water=3-V1,ul=V1*1000;
+  return{p:{v:'lab1',tgt:tgt},passage:`<p>In Lab 1 you make Ponceau Red standards directly in cuvettes from a 0.25 mM stock. Each standard has a final volume of 3.0 mL. One standard is ${tgt} µM.</p>`,
+   parts:[{q:'Calculate the volume of 0.25 mM stock needed for this standard',unit:'µL',fmt:dp3(ul),ans:ul,steps:[
+     `Same units: C₁ = 0.25 mM = 250 µM; C₂ = ${tgt} µM`,
+     `V₁ = C₂V₂ ÷ C₁ = (${tgt} µM × 3.0 mL) ÷ 250 µM = ${n4(V1)} mL = ${n4(ul)} µL`],
+    mistakes:[{v:ul*1000,why:'Your answer is 1000 times too large. Convert 0.25 mM to 250 µM before using C₁V₁ = C₂V₂.'},
+     {v:250*3/tgt*1000,why:'The ratio is upside down. V₁ = C₂V₂ ÷ C₁.'}]},
+    {q:'Calculate the volume of water to add',unit:'mL',fmt:DP(3),ans:water,steps:[
+     `Water = 3.0 mL − ${n4(V1)} mL = ${n4(water)} mL`],
+    mistakes:[{v:V1,why:'That is the stock volume. Water = final volume − stock volume.'}]}]};
+}});
+
+def({id:'df',mod:'M1',name:'Dilution factors: back to the original concentration',src:'Lab appendix: Basic Scientific Calculations (C₁ = C₂ × DF)',gen(r){
+  const v=r.pick(['one','two','two','juice']);
+  if(v==='one'){
+    const N=r.pick([5,10,15,20,25,50,100]),C2=r.step(0.10,2.00,0.01),an=r.pick(['glucose','lactate','urea']),smp=r.pick(['blood','serum']);
+    const small=N>25,mix=small?`0.1 mL of ${smp} + ${gv(clean(0.1*(N-1)))} mL of buffer`:`1 mL of ${smp} + ${N-1} mL of buffer`,C1=C2*N;
+    return{p:{v:v,N:N,C2:C2},passage:`<p>To measure ${an}, a ${smp} sample is diluted 1 in ${N} (${mix}). The ${an} concentration of the diluted sample is ${fx(C2,2)} mM.</p>`,
+     parts:[{q:`Calculate the ${an} concentration in the undiluted ${smp}`,unit:'mM',fmt:dp3(C1),ans:C1,steps:[
+      small?`DF = total volume ÷ sample volume = ${gv(clean(0.1*N))} mL ÷ 0.1 mL = ${N}`:`DF = total volume ÷ sample volume = ${N} mL ÷ 1 mL = ${N}`,
+      `C₁ = C₂ × DF = ${fx(C2,2)} mM × ${N} = ${n4(C1)} mM`],
+     mistakes:[{v:C2/N,why:'You divided by the dilution factor. The original sample is more concentrated than the diluted one, so multiply.'},
+      {v:C2*(N-1),why:'The dilution factor is total volume ÷ sample volume, not buffer volume ÷ sample volume.'}]}]};
+  }
+  if(v==='two'){
+    const N1=r.pick([10,15,20,25]),pr=r.pick([[1,25],[1,50],[2,50],[5,250],[2,100],[1,100],[5,100],[2.5,250],[5,50]]),a=pr[0],Tt=pr[1],dil=clean(Tt-a),DF2=Tt/a,C2=r.step(1.0,20.0,0.1);
+    const DF=N1*DF2,C1u=C2*DF,C1=C1u/1000;if(C1<2||C1>30)return null;
+    return{p:{v:v,N1:N1,a:a,dil:dil,C2:C2},passage:`<p>A blood sample is diluted 1 in ${N1} (1 mL of blood + ${N1-1} mL of buffer). Then ${gv(a)} mL of this dilution is added to ${gv(dil)} mL of buffer. Using a standard curve, the glucose concentration of this final solution is ${fx(C2,1)} µM.</p>`,
+     parts:[{q:'Calculate the glucose concentration in the original blood',unit:'mM',fmt:dp3(C1),ans:C1,steps:[
+      `First dilution: DF₁ = ${N1}`,
+      `Second dilution: DF₂ = total ÷ sample = (${gv(a)} + ${gv(dil)}) mL ÷ ${gv(a)} mL = ${gv(Tt)} ÷ ${gv(a)} = ${gv(DF2)}`,
+      `Compound dilution factor: DF = DF₁ × DF₂ = ${N1} × ${gv(DF2)} = ${gv(DF)}`,
+      `C₁ = C₂ × DF = ${fx(C2,1)} µM × ${gv(DF)} = ${n4(C1u)} µM`,
+      `In mM: ${n4(C1u)} µM ÷ 1000 = ${n4(C1)} mM`],
+     mistakes:[{v:C2*DF2/1000,why:`You left out the first 1 in ${N1} dilution. Multiply all the dilution factors together.`},
+      {v:C2*N1/1000,why:'You left out the second dilution. Multiply all the dilution factors together.'},
+      {v:C2*N1*(dil/a)/1000,why:`The second dilution factor is total ÷ sample = ${gv(Tt)} ÷ ${gv(a)}, not buffer ÷ sample.`},
+      {v:C1u,why:'That value is in µM. Divide by 1000 to convert to mM.'}]}]};
+  }
+  const V=r.pick([341,355,473,591]),N1=r.pick([10,20,25]),pr=r.pick([[2,23],[1,9],[5,20],[1,24],[2,18]]),a=pr[0],b=pr[1],DF2=(a+b)/a,C2=r.step(1.0,8.0,0.1);
+  const C1=C2*N1*DF2,mg=C1*V/1000;
+  return{p:{v:'juice',V:V,N1:N1,a:a,b:b,C2:C2},passage:`<p>To measure vitamin C in a ${V} mL bottle of juice, the juice is diluted 1 in ${N1}. Then ${fx(a,1)} mL of this dilution is added to ${fx(b,1)} mL of water. Using a standard curve, the vitamin C concentration of this final solution is ${fx(C2,1)} µg/mL.</p>`,
+   parts:[{q:'Calculate the total mass of vitamin C in the bottle',unit:'mg',fmt:dp3(mg),ans:mg,steps:[
+    `DF₁ = ${N1}; DF₂ = (${fx(a,1)} + ${fx(b,1)}) mL ÷ ${fx(a,1)} mL = ${n4(DF2)}`,
+    `DF = ${N1} × ${n4(DF2)} = ${n4(N1*DF2)}`,
+    `Concentration in the juice: ${fx(C2,1)} µg/mL × ${n4(N1*DF2)} = ${n4(C1)} µg/mL`,
+    `Mass in the bottle: ${n4(C1)} µg/mL × ${V} mL = ${n4(C1*V)} µg = ${n4(mg)} mg`],
+   mistakes:[{v:C2*N1*V/1000,why:'You left out the second dilution. Multiply both dilution factors.'},
+    {v:C2*N1*(b/a)*V/1000,why:'The second dilution factor is total ÷ sample volume, not water ÷ sample volume.'},
+    {v:C1/1000,why:'That is the concentration in the juice (in mg/mL). Multiply by the bottle volume to get the total mass.'},
+    {v:C1*V,why:'That value is in µg. Divide by 1000 for mg.'}]}]};
+}});
+
+def({id:'serial',mod:'M1',name:'Serial dilutions',src:'Lab 1: Serial Dilutions; L8: Working backwards through a serial dilution',gen(r){
+  const st=r.pick([{n:'Ponceau Red',mM:0.25},{n:'a dye',mM:1.0},{n:'a dye',mM:0.5},{n:'fluorescein',mM:0.1}]);
+  const d=[r.pick([10,10,5,4,2]),r.pick([10,5,4,2]),r.pick([10,5,4,2])],DF=d[0]*d[1]*d[2],C3=st.mM*1000/DF;
+  if(C3<1)return null;
+  const Vf=r.pick([3,3,5,10]),tr=Vf/d[2];
+  return{p:{mM:st.mM,d0:d[0],d1:d[1],d2:d[2],Vf:Vf},
+   passage:`<p>Starting from a ${gv(st.mM)} mM ${st.n} stock, a student makes three serial dilutions, each with a final volume of ${Vf} mL. Tube 1 is a 1 in ${d[0]} dilution of the stock, tube 2 is a 1 in ${d[1]} dilution of tube 1, and tube 3 is a 1 in ${d[2]} dilution of tube 2.</p>`,
+   parts:[{q:'Tube 3 is a 1 in ___ dilution of the original stock. Calculate the missing number',unit:'',fmt:INT,ans:DF,steps:[
+     `Dilutions in series multiply: ${d[0]} × ${d[1]} × ${d[2]} = ${DF}`,`Tube 3 is a 1 in ${DF} dilution of the stock.`],
+     mistakes:[{v:d[0]+d[1]+d[2],why:'Serial dilution factors multiply; they do not add.'}]},
+    {q:'Calculate the concentration in tube 3',unit:'µM',fmt:DP(1),ans:C3,steps:[
+     `Stock in µM: ${gv(st.mM)} mM × 1000 = ${gv(st.mM*1000)} µM`,
+     `C = ${gv(st.mM*1000)} µM ÷ ${DF} = ${n4(C3)} µM`],
+     mistakes:[{v:st.mM*1000/d[2],why:'You used only the last dilution. Tube 3 has been diluted by all three steps.'},
+      {v:C3/1000,why:'That value is in mM. Multiply by 1000 for µM.'}]},
+    {q:'Calculate the volume of tube 2 transferred into tube 3',unit:'mL',fmt:DP(2),ans:tr,steps:[
+     `A 1 in ${d[2]} dilution with a final volume of ${Vf} mL needs ${Vf} mL ÷ ${d[2]} = ${n4(tr)} mL of tube 2`,
+     `(plus ${n4(Vf-tr)} mL of diluent)`],
+     mistakes:[{v:Vf-tr,why:'That is the diluent volume. The transfer volume is final volume ÷ dilution factor.'},
+      {v:Vf/DF,why:'Tube 3 is made from tube 2, so use only the tube 2 → tube 3 dilution (1 in '+d[2]+').'}]}]};
+}});
+
+/* ---------- Module 1: buffers, pH, amino acids, sterilization ---------- */
+const BUFS=[{n:'Tris',pKa:8.1,a:'Tris-HCl',b:'Tris base'},{n:'sodium phosphate',pKa:7.2,a:'NaH<sub>2</sub>PO<sub>4</sub>',b:'Na<sub>2</sub>HPO<sub>4</sub>'},{n:'acetate',pKa:4.76,a:'acetic acid',b:'sodium acetate'},{n:'MES',pKa:6.1,a:'MES free acid',b:'MES sodium salt'},{n:'HEPES',pKa:7.5,a:'HEPES free acid',b:'HEPES sodium salt'},{n:'MOPS',pKa:7.2,a:'MOPS free acid',b:'MOPS sodium salt'}];
+const PAIRS=[{n:'Tris',pKa:8.1,a:'Tris-HCl',mmA:157.60,b:'Tris base',mmB:121.14},{n:'sodium phosphate',pKa:7.2,a:'NaH<sub>2</sub>PO<sub>4</sub>',mmA:119.98,b:'Na<sub>2</sub>HPO<sub>4</sub>',mmB:141.96,maxB:0.5},{n:'MES',pKa:6.1,a:'MES free acid',maxA:0.5,mmA:195.24,b:'MES sodium salt',mmB:217.22},{n:'HEPES',pKa:7.5,a:'HEPES free acid',maxA:1,mmA:238.30,b:'HEPES sodium salt',mmB:260.29},{n:'MOPS',pKa:7.2,a:'MOPS free acid',maxA:1,mmA:209.26,b:'MOPS sodium salt',mmB:231.25}];
+const DELTAS=[-0.8,-0.7,-0.6,-0.5,-0.4,-0.3,-0.2,-0.1,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9];
+const RATIO_WHY='You used [B/A] as if it were the fraction of base. Convert the ratio to fractions first: base = (B/A) ÷ (1 + B/A).';
+const SWAP_WHY='Acid and base are swapped. When the pH is below the pKa there is more acid; above the pKa, more base.';
+const HALF_WHY='A 50:50 mixture is only right when pH = pKa.';
+function hhCore(pH,pKa){const d=clean(pH-pKa),ratio=Math.pow(10,d);return{d:d,ratio:ratio,fb:ratio/(1+ratio),fa:1/(1+ratio)};}
+function hhSteps(pH,pKa,h){return[
+  `pH = pK<sub>a</sub> + log[B/A], so log[B/A] = pH − pK<sub>a</sub> = ${gv(pH)} − ${gv(pKa)} = ${gv(h.d)}`,
+  `[B/A] = 10<sup>${gv(h.d)}</sup> = ${n4(h.ratio)}`,
+  `This is a ratio, not a percentage. Let A = 1 part and B = ${n4(h.ratio)} parts: base fraction = ${n4(h.ratio)} ÷ (1 + ${n4(h.ratio)}) = ${n4(h.fb)}; acid fraction = 1 ÷ (1 + ${n4(h.ratio)}) = ${n4(h.fa)}`,
+  `Check: the pH is ${pH<pKa?'below':'above'} the pK<sub>a</sub>, so there should be more ${pH<pKa?'acid than base':'base than acid'} ✓`];}
+
+def({id:'hh_pct',mod:'M1',name:'Henderson-Hasselbalch: ratio and % acid or base',src:'L2: Using H-H to get %acid and %base; L3: H-H Double Checking',gen(r){
+  const B=r.pick(BUFS.concat([{n:'weak acid / conjugate base',pKa:5.0}])),d=r.pick(DELTAS),pH=clean(B.pKa+d),h=hhCore(pH,B.pKa),which=r.pick(['acid','base']);
+  const pct=(which==='acid'?h.fa:h.fb)*100,S=hhSteps(pH,B.pKa,h);
+  return{p:{pKa:B.pKa,pH:pH,which:which},passage:`<p>You need ${art(B.n)} ${B.n} buffer at pH ${gv(pH)}. The pK<sub>a</sub> of the buffer pair is ${gv(B.pKa)}.</p>`,
+   parts:[{q:'Calculate the ratio [B/A] of conjugate base to weak acid',unit:'',fmt:dp3(h.ratio),ans:h.ratio,steps:[S[0],S[1]],
+     mistakes:[{v:1/h.ratio,why:'Your ratio is upside down. pH − pKa = log[B/A], so 10^(pH − pKa) gives base ÷ acid.'},
+      {v:h.d,why:'You stopped at log[B/A]. Take the antilog: [B/A] = 10^(pH − pKa).'}]},
+    {q:`Calculate the percentage of the buffer molecules in the ${which==='acid'?'weak acid':'conjugate base'} form`,unit:'%',fmt:DP(1),ans:pct,steps:[
+      `From (a), [B/A] = ${n4(h.ratio)}`,S[2],`${which==='acid'?'Acid':'Base'} % = ${n4(which==='acid'?h.fa:h.fb)} × 100 = ${n4(pct)}%`,S[3]],
+     mistakes:[{v:h.ratio*100,why:'You treated the ratio as a percentage. [B/A] = '+n4(h.ratio)+' means '+n4(h.ratio)+' parts base for every 1 part acid.'},
+      {v:100-pct,why:`That is the percentage of the other form (${which==='acid'?'base':'acid'}).`},
+      {v:50,why:HALF_WHY}]}]};
+}});
+
+def({id:'hh_dry',mod:'M1',name:'Buffer from dry chemicals',src:'L2: Applying Base % and Acid % to our Buffer',gen(r){
+  const P=r.pick(PAIRS),d=r.pick(DELTAS),pH=clean(P.pKa+d),mL=r.pick([100,200,250,500,1000]),mM=r.pick([10,20,25,50,100,200]);
+  const C=clean(mM/1000),L=clean(mL/1000),h=hhCore(pH,P.pKa),n=C*L,nb=n*h.fb,na=n*h.fa,mb=nb*P.mmB,ma=na*P.mmA;
+  const S=hhSteps(pH,P.pKa,h).concat([`Total buffer: n = c × V = ${gv(C)} mol/L × ${gv(L)} L = ${n4(n)} mol`]);
+  return{p:{pKa:P.pKa,pH:pH,mL:mL,mM:mM,mmA:P.mmA,mmB:P.mmB},
+   passage:`<p>You need ${volText(mL)} of ${mM} mM ${P.n} buffer at pH ${gv(pH)}. It is made from two dry chemicals: ${P.a} (the weak acid, ${fx(P.mmA,2)} g/mol) and ${P.b} (the conjugate base, ${fx(P.mmB,2)} g/mol). The pK<sub>a</sub> is ${gv(P.pKa)}.</p>`,
+   parts:[{q:`Calculate the mass of ${P.b} needed`,unit:'g',fmt:dp3(mb),ans:mb,steps:S.concat([
+      `Moles of base: ${n4(n)} mol × ${n4(h.fb)} = ${n4(nb)} mol`,`Mass: ${n4(nb)} mol × ${fx(P.mmB,2)} g/mol = ${n4(mb)} g`]),
+     mistakes:[{v:n*h.ratio*P.mmB,why:RATIO_WHY},{v:n*h.fa*P.mmB,why:SWAP_WHY},{v:n*0.5*P.mmB,why:HALF_WHY},{v:mb*1000,why:'Your answer is 1000 times too large. Convert mL to L (and mM to M) before n = c × V.'}]},
+    {q:`Calculate the mass of ${P.a} needed`,unit:'g',fmt:dp3(ma),ans:ma,steps:[
+      `From (a): total buffer = ${n4(n)} mol; acid fraction = ${n4(h.fa)}`,
+      `Moles of acid: ${n4(n)} mol × ${n4(h.fa)} = ${n4(na)} mol`,`Mass: ${n4(na)} mol × ${fx(P.mmA,2)} g/mol = ${n4(ma)} g`,
+      `Dissolve both, add water to ${gv(mL)} mL, and check the pH with a meter.`],
+     mistakes:[{v:n*h.fb*P.mmA,why:SWAP_WHY},{v:n*0.5*P.mmA,why:HALF_WHY},{v:ma*1000,why:'Your answer is 1000 times too large. Convert mL to L (and mM to M) before n = c × V.'}]}]};
+}});
+
+def({id:'hh_stock',mod:'M1',name:'Buffer from stock solutions',src:'L2: Using H-H to Make a Buffer From Stock Solutions; L3: Buffer Question Generator',gen(r){
+  const P=r.pick(PAIRS),d=r.pick(DELTAS),pH=clean(P.pKa+d),mL=r.pick([100,200,250,500,1000]),mM=r.pick([10,20,25,50,100,200]);
+  const v=r.pick(['both','both','acidstock','basestock']),Cb=r.pick([0.2,0.25,0.5,1.0]),Ca=r.pick([0.2,0.5,1.0,2.0]);
+  if(Cb>(P.maxB||1)||Ca>(P.maxA||2))return null;
+  if(v==='both'&&P.n==='Tris'&&mL===250&&mM===100&&d===0.9&&Cb===0.5&&Ca===1.0)return null;
+  const C=clean(mM/1000),L=clean(mL/1000),h=hhCore(pH,P.pKa),n=C*L,nb=n*h.fb,na=n*h.fa,Vb=nb/Cb*1000,Va=na/Ca*1000;
+  const used=(v!=='basestock'?Va:0)+(v!=='acidstock'?Vb:0);if(used>0.9*mL)return null;
+  const S=hhSteps(pH,P.pKa,h).concat([`Total buffer: n = c × V = ${gv(C)} mol/L × ${gv(L)} L = ${n4(n)} mol`]);
+  const VU='That is the volume in litres. The question asks for mL.',MU='Your answer is 1000 times too large. Convert mL to L (and mM to M) before n = c × V.';
+  const vb=s=>({q:`Calculate the volume of ${gv(Cb)} M ${P.b} stock needed`,unit:'mL',fmt:dp3(Vb),ans:Vb,steps:s.concat([
+      `Moles of base: ${n4(n)} mol × ${n4(h.fb)} = ${n4(nb)} mol`,`Volume of stock: V = n ÷ c = ${n4(nb)} mol ÷ ${gv(Cb)} mol/L = ${n4(nb/Cb)} L = ${n4(Vb)} mL`]),
+      mistakes:[{v:n*h.ratio/Cb*1000,why:RATIO_WHY},{v:n*h.fa/Cb*1000,why:SWAP_WHY},{v:n*0.5/Cb*1000,why:HALF_WHY},{v:Vb/1000,why:VU}]});
+  const va=s=>({q:`Calculate the volume of ${gv(Ca)} M ${P.a} stock needed`,unit:'mL',fmt:dp3(Va),ans:Va,steps:s.concat([
+      `Moles of acid: ${n4(n)} mol × ${n4(h.fa)} = ${n4(na)} mol`,`Volume of stock: V = n ÷ c = ${n4(na)} mol ÷ ${gv(Ca)} mol/L = ${n4(na/Ca)} L = ${n4(Va)} mL`]),
+      mistakes:[{v:n*h.fb/Ca*1000,why:SWAP_WHY},{v:n*0.5/Ca*1000,why:HALF_WHY},{v:Va/1000,why:VU}]});
+  const mbp=s=>({q:`Calculate the mass of ${P.b} needed`,unit:'g',fmt:dp3(nb*P.mmB),ans:nb*P.mmB,steps:s.concat([
+      `Moles of base: ${n4(n)} mol × ${n4(h.fb)} = ${n4(nb)} mol`,`Mass: ${n4(nb)} mol × ${fx(P.mmB,2)} g/mol = ${n4(nb*P.mmB)} g`]),
+      mistakes:[{v:n*h.ratio*P.mmB,why:RATIO_WHY},{v:n*h.fa*P.mmB,why:SWAP_WHY},{v:n*0.5*P.mmB,why:HALF_WHY},{v:nb*P.mmB*1000,why:MU}]});
+  const map=s=>({q:`Calculate the mass of ${P.a} needed`,unit:'g',fmt:dp3(na*P.mmA),ans:na*P.mmA,steps:s.concat([
+      `Moles of acid: ${n4(n)} mol × ${n4(h.fa)} = ${n4(na)} mol`,`Mass: ${n4(na)} mol × ${fx(P.mmA,2)} g/mol = ${n4(na*P.mmA)} g`]),
+      mistakes:[{v:n*h.fb*P.mmA,why:SWAP_WHY},{v:n*0.5*P.mmA,why:HALF_WHY},{v:na*P.mmA*1000,why:MU}]});
+  const carry=[`From (a): total buffer = ${n4(n)} mol; base fraction = ${n4(h.fb)}; acid fraction = ${n4(h.fa)}`];
+  let src,parts;
+  if(v==='both'){src=`a ${gv(Cb)} M ${P.b} (conjugate base) stock and a ${gv(Ca)} M ${P.a} (weak acid) stock`;parts=[vb(S),va(carry)];}
+  else if(v==='acidstock'){src=`a ${gv(Ca)} M stock of ${P.a} (the weak acid) and dry ${P.b} (the conjugate base, ${fx(P.mmB,2)} g/mol)`;parts=[va(S),mbp(carry)];}
+  else{src=`dry ${P.a} (the weak acid, ${fx(P.mmA,2)} g/mol) and a ${gv(Cb)} M stock of ${P.b} (the conjugate base)`;parts=[map(S),vb(carry)];}
+  return{p:{v:v,pKa:P.pKa,pH:pH,mL:mL,mM:mM,Cb:Cb,Ca:Ca,mmA:P.mmA,mmB:P.mmB},
+   passage:`<p>A researcher needs ${volText(mL)} of ${mM} mM ${P.n} buffer at pH ${gv(pH)}. The pK<sub>a</sub> is ${gv(P.pKa)}. They will use ${src}, then add water to ${gv(mL)} mL.</p>`,parts:parts};
+}});
+
+def({id:'hh_ph',mod:'M1',name:'pH of a buffer mixture',src:'L2: Mixing Buffers; L3: H-H Double Checking; Lab 2 assignment',gen(r){
+  const v=r.pick(['mix','mix','flip','dry']);
+  if(v==='mix'){
+    const B=r.pick(BUFS),Cb=r.pick([0.1,0.2,0.5,1.0]),Ca=r.pick([0.1,0.2,0.5,1.0]),x=r.step(1,40,0.5),y=r.step(1,40,0.5),V=r.pick([100,200,250,500]);
+    const nb=Cb*x,na=Ca*y,ratio=nb/na;if(ratio<0.1||ratio>10||Math.abs(Math.log10(ratio))<0.05)return null;
+    const pH=B.pKa+Math.log10(ratio),mist=[{v:B.pKa-Math.log10(ratio),why:'The sign is flipped: use log(base ÷ acid), not log(acid ÷ base).'}];
+    if(Ca!==Cb)mist.push({v:B.pKa+Math.log10(x/y),why:'You used the volumes only. The stocks have different concentrations, so compare moles (volume × concentration).'});
+    return{p:{v:v,pKa:B.pKa,Cb:Cb,Ca:Ca,x:x,y:y},passage:`<p>A student mixes ${gv(x)} mL of ${gv(Cb)} M ${B.b} (the conjugate base) with ${gv(y)} mL of ${gv(Ca)} M ${B.a} (the weak acid) and adds water to ${gv(V)} mL. The pK<sub>a</sub> is ${gv(B.pKa)}.</p>`,
+     parts:[{q:'Calculate the pH of this buffer',unit:'',fmt:DP(2),tolAbs:0.01,ans:pH,steps:[
+       `Moles (mL × mol/L gives mmol): base = ${gv(x)} × ${gv(Cb)} = ${n4(nb)} mmol; acid = ${gv(y)} × ${gv(Ca)} = ${n4(na)} mmol`,
+       `Both are in the same final volume, so the volume cancels: [B/A] = ${n4(nb)} ÷ ${n4(na)} = ${n4(ratio)}`,
+       `pH = ${gv(B.pKa)} + log(${n4(ratio)}) = ${gv(B.pKa)} + (${n4(Math.log10(ratio))}) = ${n4(pH)}`,
+       `Check: there is more ${ratio>1?'base, so the pH is above':'acid, so the pH is below'} the pK<sub>a</sub> ✓`],mistakes:mist}]};
+  }
+  if(v==='flip'){
+    const B=r.pick(BUFS),d=r.pick(DELTAS),pH=clean(B.pKa+d),ans=clean(B.pKa-d);
+    return{p:{v:v,pKa:B.pKa,pH:pH},passage:`<p>A student is supposed to make ${art(B.n)} ${B.n} buffer (pK<sub>a</sub> ${gv(B.pKa)}) at pH ${gv(pH)}. They calculate the moles of weak acid and conjugate base correctly, but swap them when making the buffer: they use the calculated moles of acid as conjugate base, and the calculated moles of base as weak acid.</p>`,
+     parts:[{q:'Calculate the pH of the buffer they actually made',unit:'',fmt:DP(2),tolAbs:0.01,ans:ans,steps:[
+       `Intended: log[B/A] = ${gv(pH)} − ${gv(B.pKa)} = ${gv(d)}`,
+       `Swapping acid and base turns [B/A] upside down, which changes the sign of the log: new log[B/A] = ${gv(clean(-d))}`,
+       `pH = ${gv(B.pKa)} + (${gv(clean(-d))}) = ${gv(ans)}`,
+       'The pH is the same distance from the pK<sub>a</sub> as intended, but on the wrong side (L3: H-H Double Checking).'],
+      mistakes:[{v:pH,why:'That is the intended pH. Swapping acid and base changes the ratio.'},{v:B.pKa,why:'pH = pKa only when acid and base are equal.'}]}]};
+  }
+  const P=r.pick(PAIRS),d=r.pick(DELTAS),mL=r.pick([100,200,250,500,1000]),mM=r.pick([10,20,25,50,100,200]),h=hhCore(clean(P.pKa+d),P.pKa),n=mM/1000*mL/1000;
+  const rb=n*h.fb*P.mmB,ra=n*h.fa*P.mmA,db=rb<1?3:2,da=ra<1?3:2,mb=clean(Number(rb.toFixed(db))),ma=clean(Number(ra.toFixed(da)));
+  if(mb<=0||ma<=0)return null;
+  const nb=mb/P.mmB,na=ma/P.mmA,ratio=nb/na,pH=P.pKa+Math.log10(ratio);
+  return{p:{v:'dry',pKa:P.pKa,mb:mb,ma:ma,mmA:P.mmA,mmB:P.mmB},passage:`<p>A student dissolves ${fx(mb,db)} g of ${P.b} (the conjugate base, ${fx(P.mmB,2)} g/mol) and ${fx(ma,da)} g of ${P.a} (the weak acid, ${fx(P.mmA,2)} g/mol) in water to a final volume of ${volText(mL)}. The pK<sub>a</sub> is ${gv(P.pKa)}.</p>`,
+   parts:[{q:'Calculate the pH of this buffer',unit:'',fmt:DP(2),tolAbs:0.01,ans:pH,steps:[
+     `Moles of base = ${fx(mb,db)} g ÷ ${fx(P.mmB,2)} g/mol = ${n4(nb)} mol`,`Moles of acid = ${fx(ma,da)} g ÷ ${fx(P.mmA,2)} g/mol = ${n4(na)} mol`,
+     `[B/A] = ${n4(nb)} ÷ ${n4(na)} = ${n4(ratio)} (the volume cancels)`,`pH = ${gv(P.pKa)} + log(${n4(ratio)}) = ${n4(pH)}`],
+    mistakes:[{v:P.pKa+Math.log10(mb/ma),why:'You used the mass ratio. The H-H ratio is a ratio of moles (or concentrations), so divide each mass by its molar mass first.'},
+     {v:P.pKa-Math.log10(ratio),why:'The sign is flipped: use log(base ÷ acid).'}]}]};
+}});
+
+def({id:'ph',mod:'M1',name:'pH and [H⁺]',src:'L2: Acids, Bases, pH & Buffers',gen(r){
+  const v=r.pick(['h','ph','oh']);
+  if(v==='h'){
+    const m=r.step(1.0,9.9,0.1),e=r.int(2,12),H=m*Math.pow(10,-e),pH=-Math.log10(H);
+    return{p:{v:v,m:m,e:e},passage:`<p>A solution has [H<sup>+</sup>] = ${gv(m)} × ${p10(-e)} mol/L.</p>`,
+     parts:[{q:'Calculate the pH',unit:'',fmt:DP(2),tolAbs:0.01,ans:pH,steps:[`pH = −log[H<sup>+</sup>] = −log(${gv(m)} × ${p10(-e)}) = ${n4(pH)}`],
+      mistakes:[{v:-pH,why:'pH = −log[H⁺]. You left out the minus sign.'},{v:-Math.log(H),why:'That is the natural log (ln). pH uses log base 10.'}]}]};
+  }
+  if(v==='ph'){
+    const pH=r.step(1.00,13.00,0.01),H=Math.pow(10,-pH);
+    return{p:{v:v,pH:pH},passage:`<p>A solution has a pH of ${fx(pH,2)}.</p>`,
+     parts:[{q:'Calculate [H<sup>+</sup>]',unit:'mol/L',fmt:SCI2,ans:H,steps:[`[H<sup>+</sup>] = 10<sup>−pH</sup> = 10<sup>−${fx(pH,2)}</sup> = ${n4(H)} mol/L`],
+      mistakes:[{v:Math.pow(10,pH),why:'[H⁺] = 10^(−pH), not 10^(pH).'}]}]};
+  }
+  const m=r.step(1.0,9.9,0.1),e=r.int(2,12),OH=m*Math.pow(10,-e),H=1e-14/OH,pH=-Math.log10(H),pOH=-Math.log10(OH);
+  return{p:{v:'oh',m:m,e:e},passage:`<p>A solution has [OH<sup>−</sup>] = ${gv(m)} × ${p10(-e)} mol/L.</p>`,
+   parts:[{q:'Calculate the pH',unit:'',fmt:DP(2),tolAbs:0.01,ans:pH,steps:[
+     `[H<sup>+</sup>][OH<sup>−</sup>] = 10<sup>−14</sup>, so [H<sup>+</sup>] = 10<sup>−14</sup> ÷ (${gv(m)} × ${p10(-e)}) = ${n4(H)} mol/L`,
+     `pH = −log(${n4(H)}) = ${n4(pH)} (the same as 14 − pOH = 14 − ${n4(pOH)})`],
+    mistakes:[{v:pOH,why:'That is the pOH (−log[OH⁻]). pH = 14 − pOH.'}]}]};
+}});
+
+const AAS=[{n:'Glycine',c:2.34,a:9.60},{n:'Alanine',c:2.34,a:9.69},{n:'Valine',c:2.32,a:9.62},{n:'Leucine',c:2.36,a:9.60},{n:'Serine',c:2.21,a:9.15},{n:'Phenylalanine',c:1.83,a:9.13},
+ {n:'Aspartic acid',c:1.88,a:9.60,R:3.65,rt:'acid'},{n:'Glutamic acid',c:2.19,a:9.67,R:4.25,rt:'acid'},{n:'Lysine',c:2.18,a:8.95,R:10.53,rt:'base'},{n:'Arginine',c:2.17,a:9.04,R:12.48,rt:'base'},
+ {n:'Histidine',c:1.82,a:9.17,R:6.00,rt:'base'},{n:'Cysteine',c:1.96,a:10.28,R:8.18,rt:'acid'},{n:'Tyrosine',c:2.20,a:9.11,R:10.07,rt:'acid'}];
+function aaGroups(aa){const g=[{nm:'α-carboxyl',pK:aa.c,acid:true},{nm:'α-amino',pK:aa.a,acid:false}];if(aa.R!==undefined)g.push({nm:'side chain',pK:aa.R,acid:aa.rt==='acid'});return g;}
+function aaText(aa){return `${aa.n} has pK<sub>a</sub> values of ${fx(aa.c,2)} (α-carboxyl), ${fx(aa.a,2)} (α-amino)`.replace(', '+fx(aa.a,2),aa.R===undefined?' and '+fx(aa.a,2):', '+fx(aa.a,2))+(aa.R!==undefined?` and ${fx(aa.R,2)} (side chain${aa.rt==='base'?', a basic group: +1 when protonated':', an acidic group: −1 when deprotonated'})`:'')+'.';}
+def({id:'pi',mod:'M1',name:'Isoelectric point (pI) of an amino acid',src:'L3: pH and Amino Acids; Diprotic vs Triprotic Titration',gen(r){
+  const aa=r.pick(AAS),g=aaGroups(aa),c0=g.filter(x=>!x.acid).length,s=g.map(x=>x.pK).sort((a,b)=>a-b),lo=s[c0-1],hi=s[c0],pI=(lo+hi)/2;
+  let seq=(c0>0?'+':'')+c0;for(let i=0;i<s.length;i++){const ch=c0-i-1;seq+=` → (pK<sub>a</sub> ${fx(s[i],2)}) → ${ch>0?'+':''}${ch===0?'0':(ch<0?'−'+(-ch):ch)}`;}
+  const mist=[{v:(hi-lo)/2,why:'pI is the average of two pKa values ((pK₁ + pK₂) ÷ 2), not half their difference.'}];
+  if(s.length===3){mist.push({v:(s[0]+s[1]+s[2])/3,why:'Average only the two pKa values on either side of the neutral (net charge 0) form, not all three.'});
+    const other=c0===1?(s[1]+s[2])/2:(s[0]+s[1])/2;mist.push({v:other,why:'Wrong pair of pKa values. Find the form with net charge 0, then average the two pKa values on either side of it.'});}
+  return{p:{c:aa.c,a:aa.a,R:aa.R===undefined?null:aa.R,rt:aa.rt||null},passage:`<p>${aaText(aa)}</p>`,
+   parts:[{q:'Calculate the isoelectric point (pI)',unit:'',fmt:DP(2),tolAbs:0.01,ans:pI,steps:[
+     `At very low pH every group is protonated, so the net charge is +${c0}.`,
+     `Each time the pH passes a pK<sub>a</sub>, one H<sup>+</sup> is lost and the net charge drops by 1: ${seq}`,
+     `The neutral (net 0) form exists between pK<sub>a</sub> ${fx(lo,2)} and ${fx(hi,2)}, so pI = (${fx(lo,2)} + ${fx(hi,2)}) ÷ 2 = ${n4(pI)}`],mistakes:mist}]};
+}});
+def({id:'charge',mod:'M1',name:'Net charge of an amino acid at a given pH',src:'L3: pH and Amino Acids; Triprotic Amino Acids',gen(r){
+  const aa=r.pick(AAS),g=aaGroups(aa),opts=[];
+  for(let x=1;x<=13.0001;x+=0.5){const ph=clean(x);if(g.every(k=>Math.abs(ph-k.pK)>=1))opts.push(ph);}
+  if(!opts.length)return null;
+  const pH=r.pick(opts);let q=0,rev=0;const lines=[];
+  g.forEach(k=>{const prot=pH<k.pK,c=k.acid?(prot?0:-1):(prot?1:0),cr=k.acid?(prot?-1:0):(prot?0:1);q+=c;rev+=cr;
+    lines.push(`${k.nm} (pK<sub>a</sub> ${fx(k.pK,2)}): pH ${fx(pH,1)} is ${prot?'below':'above'} the pK<sub>a</sub>, so it is ${prot?'protonated':'deprotonated'} → charge ${c>0?'+1':(c<0?'−1':'0')}`);});
+  return{p:{c:aa.c,a:aa.a,R:aa.R===undefined?null:aa.R,rt:aa.rt||null,pH:pH},passage:`<p>${aaText(aa)}</p>`,
+   parts:[{q:`Estimate the net charge at pH ${fx(pH,1)}, treating each group as fully protonated below its pK<sub>a</sub> and fully deprotonated above it`,unit:'',fmt:INT,ans:q,
+    steps:lines.concat([`Net charge = ${q>0?'+':''}${q===0?'0':(q<0?'−'+(-q):q)}`]),
+    mistakes:[{v:rev,why:'Your protonation rule is reversed: below its pKa a group keeps its H⁺ (protonated); above its pKa it loses it.'}]}]};
+}});
+
+def({id:'dval',mod:'M1',name:'Heat killing: D-values (log reductions)',src:'L3: Sterilization: For Storage of Nutrient Solutions',gen(r){
+  const v=r.pick(['surv','surv','need','pct']);
+  if(v==='surv'){
+    const m=r.pick([1,1.5,2,2.5,3,4,5,6,8]),k=r.int(5,9),D=r.int(1,7);if(k-D<1)return null;
+    const N0=clean(m*Math.pow(10,k)),N=clean(m*Math.pow(10,k-D)),f=cntFmt(N);
+    return{p:{v:v,N0:N0,D:D},passage:`<p>A heat treatment gives a ${D}D reduction in viability. The solution starts with ${gv(N0)} live bacteria.</p>`,
+     parts:[{q:'Calculate the number of bacteria that survive',unit:'',fmt:f,ans:N,steps:[
+       'Each D is a 1-log (90%) reduction, so each D divides the number of live cells by 10.',
+       `${D}D divides by 10<sup>${D}</sup> = ${gv(Math.pow(10,D))}`,`Survivors = ${gv(N0)} ÷ 10<sup>${D}</sup> = ${gv(N)}`],
+      mistakes:[{v:N*10,why:'That is one D too few. Divide by 10 once for every D.'},{v:N/10,why:'That is one D too many. Divide by 10 once for every D.'},
+       {v:N0/(10*D),why:`Divide by 10 to the power ${D}, not by 10 × ${D}.`}]}]};
+  }
+  if(v==='need'){
+    const m=r.pick([1,1.5,2,2.5,3,4,5,6,8]),k=r.int(5,9),j=r.int(0,3);if(k-j<2)return null;
+    const N0=clean(m*Math.pow(10,k)),Nmax=Math.pow(10,j),ratio=N0/Nmax,lr=Math.log10(ratio),D=Math.ceil(lr-1e-9);
+    return{p:{v:v,N0:N0,Nmax:Nmax},passage:`<p>A sample contains ${gv(N0)} live bacteria. A heat process must leave no more than ${j===0?'1 live bacterium':gv(Nmax)+' live bacteria'}.</p>`,
+     parts:[{q:'Calculate the minimum number of D (1-log) reductions needed',unit:'',fmt:INT,ans:D,steps:[
+       `Reduction needed = ${gv(N0)} ÷ ${gv(Nmax)} = ${gv(ratio)}`,`log(${gv(ratio)}) = ${n4(lr)}`,
+       `Each D removes one log. ${Math.abs(lr-Math.round(lr))<1e-9?'This is a whole number of logs':'A fraction of a D is not enough, so round up'}: ${D}D`,
+       `Check: ${D}D leaves ${gv(clean(N0/Math.pow(10,D)))} live cells (no more than ${gv(Nmax)}) ✓; ${D-1}D would leave ${gv(clean(N0/Math.pow(10,D-1)))}.`],
+      mistakes:[{v:D-1,why:`Too few: ${D-1}D would leave ${gv(clean(N0/Math.pow(10,D-1)))} cells, which is above the limit.${Math.abs(lr-Math.round(lr))<1e-9?'':' Round up.'}`}]}]};
+  }
+  const n=r.int(1,6),pct=clean(100-Math.pow(10,2-n)),dd=Math.max(1,n-2);
+  return{p:{v:'pct',n:n},passage:`<p>A heat treatment produces a ${n}D reduction in viability.</p>`,
+   parts:[{q:'Calculate the percentage of the bacteria that are killed',unit:'%',fmt:DP(dd),tolAbs:0,ans:pct,steps:[
+     `${n}D leaves 1 cell in 10<sup>${n}</sup> = 1 in ${gv(Math.pow(10,n))} alive, i.e., ${gv(clean(100/Math.pow(10,n)))}% survive`,
+     `Killed = 100% − ${gv(clean(100/Math.pow(10,n)))}% = ${gv(pct)}%`],
+    mistakes:[{v:90*n,why:'Kill percentages do not add. Each D leaves 10% of what was there, so the surviving fractions multiply: 2D leaves 10% × 10% = 1% alive (99% killed, not 180%).'}]}]};
+}});
+
+/* ---------- Module 2: microscopy & spectrophotometry ---------- */
+const OBJ=[[4,0.10],[10,0.25],[20,0.40],[40,0.65],[40,0.75],[60,0.85],[60,1.40],[100,1.25],[100,1.30],[100,1.40]];
+const LAM=[400,420,450,470,488,500,520,550,600,633,650];
+def({id:'res',mod:'M2',name:'Microscope resolution (r = 0.61λ/NA)',src:'L4: Magnification & Resolution; Resolution and Field of View of Typical Lenses',gen(r){
+  const v=r.pick(['r','na','ratio','nsin']);
+  if(v==='r'){
+    const o=r.pick(OBJ),lam=r.pick(LAM),R=0.61*lam/o[1];
+    return{p:{v:v,lam:lam,NA:o[1]},passage:`<p>A ${o[0]}x objective has a numerical aperture (NA) of ${fx(o[1],2)}. The specimen is viewed with ${lam} nm light.</p>`,
+     parts:[{q:'Calculate the resolution limit r (the smallest distance between two points that can be told apart)',unit:'nm',fmt:DP(0),ans:R,steps:[
+       `r = 0.61λ ÷ NA = (0.61 × ${lam} nm) ÷ ${fx(o[1],2)} = ${n4(R)} nm`,'A smaller r means finer detail can be resolved.'],
+      mistakes:[{v:lam/o[1],why:'You left out the 0.61 in r = 0.61λ/NA.'},{v:0.61*lam*o[1],why:'Divide by the NA; do not multiply.'}]}]};
+  }
+  if(v==='na'){
+    const lam=r.pick(LAM),d=r.step(150,800,10),NA=0.61*lam/d;if(NA<0.2||NA>1.4)return null;
+    return{p:{v:v,lam:lam,d:d},passage:`<p>You need to resolve two points ${d} nm apart using ${lam} nm light.</p>`,
+     parts:[{q:'Calculate the minimum numerical aperture (NA) needed',unit:'',fmt:DP(2),tolAbs:0.01,ans:NA,steps:[
+       `Rearrange r = 0.61λ/NA: NA = 0.61λ ÷ r`,`NA = (0.61 × ${lam} nm) ÷ ${d} nm = ${n4(NA)}`,
+       NA>1.33?'An NA this high needs oil immersion (n ≈ 1.5): NA cannot exceed the refractive index between the specimen and the lens.':(NA>0.95?'An NA above about 0.95 needs an immersion objective (water, n = 1.33, or oil, n ≈ 1.5).':'A dry (air) objective can reach this NA.')],
+      mistakes:[{v:lam/d,why:'You left out the 0.61 in r = 0.61λ/NA.'},{v:d/(0.61*lam),why:'Your rearrangement is upside down: NA = 0.61λ ÷ r.'}]}]};
+  }
+  if(v==='ratio'){
+    const i=r.int(0,OBJ.length-1),j=r.int(0,OBJ.length-1),o1=OBJ[i],o2=OBJ[j];
+    if(!(o1[0]<o2[0]&&o1[1]<o2[1]))return null;
+    const ratio=o2[1]/o1[1],lam=r.pick(LAM),mist=[{v:o1[1]/o2[1],why:'Your ratio is upside down. The higher NA objective resolves finer detail, so the answer is greater than 1.'}];
+    if(Math.abs(o2[0]/o1[0]-ratio)>0.05*ratio)mist.push({v:o2[0]/o1[0],why:'That is the magnification ratio. Resolution depends on NA, not magnification.'});
+    return{p:{v:v,NA1:o1[1],NA2:o2[1]},passage:`<p>Using the same ${lam} nm light, compare a ${o1[0]}x objective (NA = ${fx(o1[1],2)}) with a ${o2[0]}x objective (NA = ${fx(o2[1],2)}).</p>`,
+     parts:[{q:`Calculate how many times finer the detail resolved by the ${o2[0]}x objective is, compared with the ${o1[0]}x objective (r<sub>${o1[0]}x</sub> ÷ r<sub>${o2[0]}x</sub>)`,unit:'',fmt:dp3(ratio),ans:ratio,steps:[
+       `r = 0.61λ/NA, and λ is the same for both, so r is inversely proportional to NA`,
+       `r<sub>${o1[0]}x</sub> ÷ r<sub>${o2[0]}x</sub> = NA<sub>${o2[0]}x</sub> ÷ NA<sub>${o1[0]}x</sub> = ${fx(o2[1],2)} ÷ ${fx(o1[1],2)} = ${n4(ratio)}`,
+       `(Check: r<sub>${o1[0]}x</sub> = ${n4(0.61*lam/o1[1])} nm and r<sub>${o2[0]}x</sub> = ${n4(0.61*lam/o2[1])} nm.)`],mistakes:mist}]};
+  }
+  const med=r.pick([{n:'air',v:1.00},{n:'water',v:1.33},{n:'immersion oil',v:1.52}]),th=r.int(20,70),NA=med.v*Math.sin(th*Math.PI/180),lam=r.pick(LAM);
+  if(NA<0.4||NA>1.45)return null;
+  const R=0.61*lam/NA;
+  return{p:{v:'nsin',n:med.v,th:th,lam:lam},passage:`<p>Light travels from the specimen to the objective through ${med.n} (refractive index n = ${fx(med.v,2)}). The half-angle of the cone of light entering the lens is θ = ${th}°. The light used is ${lam} nm.</p>`,
+   parts:[{q:'Calculate the numerical aperture (NA)',unit:'',fmt:DP(2),tolAbs:0.01,ans:NA,steps:[
+     `NA = n sin θ = ${fx(med.v,2)} × sin(${th}°) = ${fx(med.v,2)} × ${n4(Math.sin(th*Math.PI/180))} = ${n4(NA)}`,'(Make sure your calculator is in degree mode.)'],
+    mistakes:[{v:med.v*Math.sin(th),why:'Your calculator is in radian mode. Switch to degrees.'},{v:Math.sin(th*Math.PI/180),why:`You left out the refractive index (n = ${fx(med.v,2)}).`}]},
+    {q:'Calculate the resolution limit r',unit:'nm',fmt:DP(0),ans:R,steps:[`r = 0.61λ ÷ NA = (0.61 × ${lam} nm) ÷ ${n4(NA)} = ${n4(R)} nm`],
+    mistakes:[{v:lam/NA,why:'You left out the 0.61 in r = 0.61λ/NA.'}]}]};
+}});
+
+def({id:'trans',mod:'M2',name:'Absorbance and transmittance (A = log 1/T)',src:'L4: Spec Terms; Lab appendix: Theory of Spectrophotometry',gen(r){
+  const v=r.pick(['A2T','T2A','conc']);
+  if(v==='A2T'){
+    const A=r.step(0.050,2.000,0.001),T=100*Math.pow(10,-A);
+    return{p:{v:v,A:A},passage:`<p>A spectrophotometer reads an absorbance of ${fx(A,3)}.</p>`,
+     parts:[{q:'Calculate the percent transmittance (%T)',unit:'%',fmt:T>=10?DP(1):DP(2),ans:T,steps:[
+       `A = log(1/T), so T = 10<sup>−A</sup> = 10<sup>−${fx(A,3)}</sup> = ${n4(T/100)}`,`%T = ${n4(T/100)} × 100 = ${n4(T)}%`],
+      mistakes:[{v:T/100,why:'That is T as a fraction. Multiply by 100 for percent.'},{v:100*Math.pow(10,A),why:'T = 10^(−A); the exponent is negative.'}]}]};
+  }
+  if(v==='T2A'){
+    const T=r.step(1.0,95.0,0.5),A=Math.log10(100/T);
+    return{p:{v:v,T:T},passage:`<p>A sample transmits ${gv(T)}% of the light at the wavelength being measured.</p>`,
+     parts:[{q:'Calculate the absorbance',unit:'',fmt:DP(3),tolAbs:0.002,ans:A,steps:[
+       `Convert %T to a fraction: T = ${gv(T)} ÷ 100 = ${gv(clean(T/100))}`,`A = log(1/T) = log(1 ÷ ${gv(clean(T/100))}) = ${n4(A)}`],
+      mistakes:[{v:Math.log10(1/T),why:'Use T as a fraction (divide %T by 100) before taking log(1/T).'},{v:Math.log(100/T),why:'That is the natural log (ln). Use log base 10.'}]}]};
+  }
+  const T1=r.int(5,80),k=r.pick([2,3,0.5]),A1=Math.log10(100/T1),A2=k*A1,T2=100*Math.pow(10,-A2);
+  const kt=k===2?'doubled':(k===3?'tripled':'halved');
+  const mist=[{v:k>1?T1/k:T1*2,why:'Absorbance, not transmittance, is proportional to concentration. Convert to A, scale A, then convert back.'}];
+  return{p:{v:'conc',T1:T1,k:k},passage:`<p>A solution transmits ${T1}% of the light at the wavelength being measured. Its concentration is then ${kt} (same cuvette, same wavelength).</p>`,
+   parts:[{q:'Calculate the absorbance of the original solution',unit:'',fmt:DP(3),tolAbs:0.002,ans:A1,steps:[`A = log(1/T) = log(1 ÷ ${gv(clean(T1/100))}) = ${n4(A1)}`],
+    mistakes:[{v:Math.log10(1/T1),why:'Use T as a fraction (divide %T by 100).'}]},
+   {q:'Calculate the new percent transmittance',unit:'%',fmt:T2>=10?DP(1):DP(2),ans:T2,steps:[
+     `A = εlc, so A is proportional to c: new A = ${gv(k)} × ${n4(A1)} = ${n4(A2)}`,`New T = 10<sup>−${n4(A2)}</sup> = ${n4(T2/100)}, so %T = ${n4(T2)}%`],mistakes:mist}]};
+}});
+
+const SPEC=[{n:'NADH',wl:340,e:6220},{n:'NADPH',wl:340,e:6220},{n:'p-nitrophenol (pNP)',wl:405,e:18200}];
+const DYES=[{id:1,mm:898,e:31000},{id:2,mm:496,e:25900},{id:3,mm:534,e:27300},{id:4,mm:452,e:25900},{id:5,mm:809,e:43000},{id:6,mm:793,e:130000}];
+def({id:'beer',mod:'M2',name:'Beer-Lambert law (A = εlc)',src:'L4: Beer-Lambert Law; L5: Technological Miniaturization',gen(r){
+  const v=r.pick(['c','c','e']),s=r.pick(SPEC);
+  if(v==='c'){
+    const A=r.step(0.100,1.500,0.001),lp=r.pick([{l:1,t:'a 1 cm cuvette'},{l:1,t:'a 1 cm cuvette'},{l:1,t:'a 1 cm cuvette'},{l:0.5,t:'a 0.5 cm cuvette'},{l:0.05,t:'a microvolume spectrophotometer with a 0.5 mm (0.05 cm) path length'}]);
+    const cM=A/(s.e*lp.l),cu=cM*1e6,mist=[{v:cM,why:'That is the concentration in mol/L. Multiply by 10⁶ for µM.'},{v:cM*1000,why:'That is the concentration in mM. Multiply mM by 1000 for µM.'}];
+    if(lp.l!==1)mist.push({v:A/s.e*1e6,why:`You left out the path length (l = ${gv(lp.l)} cm).`});
+    return{p:{v:v,A:A,e:s.e,l:lp.l},passage:`<p>${s.n} has a molar absorptivity of ${gv(s.e)} L/mol·cm at ${s.wl} nm. A solution of ${s.n} read in ${lp.t} has an absorbance of ${fx(A,3)} at ${s.wl} nm.</p>`,
+     parts:[{q:`Calculate the concentration of ${s.n}`,unit:'µM',fmt:dp3(cu),ans:cu,steps:[
+       `Rearrange A = εlc: c = A ÷ (εl)`,`c = ${fx(A,3)} ÷ (${gv(s.e)} L/mol·cm × ${gv(lp.l)} cm) = ${n4(cM)} mol/L`,`In µM: ${n4(cM)} mol/L × 10<sup>6</sup> µmol/mol = ${n4(cu)} µM`],mistakes:mist}]};
+  }
+  const cu=r.step(10,150,1),eT=s.e,A=clean(Number((eT*cu*1e-6).toFixed(3))),e=A/(cu*1e-6);
+  if(A<0.05||A>1.5)return null;
+  return{p:{v:'e',A:A,cu:cu},passage:`<p>${art(cu,1)} ${cu} µM solution of a compound has an absorbance of ${fx(A,3)} in a 1 cm cuvette.</p>`,
+   parts:[{q:'Calculate the molar absorptivity (ε) of the compound',unit:'L/mol·cm',fmt:dp3(e),ans:e,steps:[
+     `Convert c to mol/L: ${cu} µM = ${gv(cu)} × ${p10(-6)} mol/L`,`ε = A ÷ (lc) = ${fx(A,3)} ÷ (1 cm × ${gv(cu)} × ${p10(-6)} mol/L) = ${n4(e)} L/mol·cm`],
+    mistakes:[{v:A/cu,why:'Convert µM to mol/L (× 10⁻⁶) before dividing; ε is in L/mol·cm.'},{v:A*cu,why:'ε = A ÷ (lc). Divide by the concentration.'}]}]};
+}});
+
+def({id:'dye',mod:'M2',name:'Dye concentration and mass in a drink (Lab 2)',src:'Lab 2 assignment (Table 2.3); L4: Beer-Lambert Law',gen(r){
+  const dy=r.pick(DYES),A=r.step(0.200,1.200,0.001),V=r.pick([355,500,591,710]),cM=A/dy.e,cu=cM*1e6,mg=cM*(V/1000)*dy.mm*1000;
+  return{p:{A:A,e:dy.e,mm:dy.mm,V:V},passage:`<p>A sports drink contains one food dye (Dye ${dy.id}: molar mass ${dy.mm} g/mol, ε = ${gv(dy.e)} L/mol·cm at its absorbance peak). Undiluted, in a 1 cm cuvette, the drink has an absorbance of ${fx(A,3)} at that peak. The bottle holds ${V} mL.</p>`,
+   parts:[{q:'Calculate the molar concentration of the dye',unit:'µM',fmt:dp3(cu),ans:cu,steps:[
+     `c = A ÷ (εl) = ${fx(A,3)} ÷ (${gv(dy.e)} L/mol·cm × 1 cm) = ${n4(cM)} mol/L = ${n4(cu)} µM`],
+    mistakes:[{v:cM,why:'That is in mol/L. Multiply by 10⁶ for µM.'},{v:cM*1000,why:'That is in mM. Multiply mM by 1000 for µM.'}]},
+   {q:'Calculate the mass of dye in the whole bottle',unit:'mg',fmt:dp3(mg),ans:mg,steps:[
+     `Moles in the bottle: n = c × V = ${n4(cM)} mol/L × ${gv(clean(V/1000))} L = ${n4(cM*V/1000)} mol`,
+     `Mass: m = n × MM = ${n4(cM*V/1000)} mol × ${dy.mm} g/mol = ${n4(mg/1000)} g = ${n4(mg)} mg`],
+    mistakes:[{v:mg/1000,why:'That is in grams. Multiply by 1000 for mg.'},{v:mg*1000,why:'Your answer is 1000 times too large. Convert the bottle volume to litres.'},{v:cM*V,why:'You stopped at moles (or mmol). Multiply by the molar mass to get mass.'}]}]};
+}});
+
+const DNAMIX=[{t:'2 µL of DNA + 98 µL of water',df:50},{t:'5 µL of DNA + 95 µL of water',df:20},{t:'10 µL of DNA + 90 µL of water',df:10},{t:'4 µL of DNA + 96 µL of water',df:25},{t:'1 µL of DNA + 99 µL of water',df:100},{t:'5 µL of DNA + 45 µL of water',df:10},{t:'undiluted, on a microvolume spectrophotometer (results reported for a 1 cm path)',df:1}];
+def({id:'dna',mod:'M2',name:'DNA concentration and purity (A260, A260/A280)',src:'L4: Direct Spectrophotometric Measurements; Not Just Amount: Determining DNA Purity; Lab 9',gen(r){
+  const mx=r.pick(DNAMIX),A260=r.step(0.100,1.000,0.001),rt=r.step(1.40,2.05,0.01),A280=clean(Number((A260/rt).toFixed(3))),ratio=A260/A280,Vs=r.pick([30,50,100]);
+  const conc=A260*mx.df*50,tot=conc*Vs/1000;
+  return{p:{A260:A260,A280:A280,df:mx.df,Vs:Vs},passage:`<p>A DNA isolation gives ${Vs} µL of DNA. For the reading it is ${mx.df===1?mx.t:'diluted ('+mx.t+')'}. In a 1 cm path, A<sub>260</sub> = ${fx(A260,3)} and A<sub>280</sub> = ${fx(A280,3)}.</p>`,
+   parts:[{q:'Calculate the A<sub>260</sub>/A<sub>280</sub> ratio',unit:'',fmt:DP(2),tolAbs:0.01,ans:ratio,steps:[
+     `A<sub>260</sub>/A<sub>280</sub> = ${fx(A260,3)} ÷ ${fx(A280,3)} = ${n4(ratio)}`,
+     `Pure DNA is about 2.0 and pure protein about 0.55; about 1.8 or higher is good enough for standard lab work. ${ratio>=1.8?'This sample meets that standard.':'This sample has significant protein contamination.'}`],
+    mistakes:[{v:A280/A260,why:'The ratio is A260 ÷ A280, not A280 ÷ A260.'}]},
+   {q:'Calculate the DNA concentration of the undiluted sample',unit:'µg/mL',fmt:dp3(conc),ans:conc,steps:[
+     `[DNA] (µg/mL) = A<sub>260</sub> × DF × 50`,mx.df===1?'The sample was not diluted, so DF = 1':`DF = total ÷ DNA volume = ${mx.df}`,
+     `[DNA] = ${fx(A260,3)} × ${mx.df} × 50 µg/mL = ${n4(conc)} µg/mL (= ${n4(conc/1000)} µg/µL)`],
+    mistakes:[{v:A260*50,why:'You left out the dilution factor. The 50 µg/mL conversion gives the concentration in the cuvette.'},
+     {v:A260*50/mx.df,why:'Multiply by the dilution factor; the undiluted sample is more concentrated.'},{v:A260*mx.df,why:'You left out the 50 µg/mL per absorbance unit conversion.'}]},
+   {q:`Calculate the total mass of DNA in the ${Vs} µL sample`,unit:'µg',fmt:dp3(tot),ans:tot,steps:[
+     `Volume in mL: ${Vs} µL = ${gv(clean(Vs/1000))} mL`,`Mass = ${n4(conc)} µg/mL × ${gv(clean(Vs/1000))} mL = ${n4(tot)} µg`],
+    mistakes:[{v:conc*Vs,why:'Convert µL to mL before multiplying by a concentration in µg/mL.'},{v:A260*50*Vs/1000,why:'Use the undiluted concentration (include the dilution factor).'}]}]};
+}});
+
+def({id:'std',mod:'M2',name:'Concentration from a standard curve',src:'Lab 1 (Ponceau Red); L5: Bradford and Biuret Assays; Lab 6 (Biuret)',gen(r){
+  const v=r.pick(['bradford','biuret','ponceau']);
+  if(v==='bradford'){
+    const m=r.step(0.00060,0.00110,0.00001),b=r.step(0,0.050,0.001),DF=r.pick([2,5,10,20]),xt=r.step(100,1500,1),A=clean(Number((m*xt+b).toFixed(3)));
+    const xd=(A-b)/m,ans=xd*DF/1000,mist=[{v:xd/1000,why:'You left out the dilution factor.'},{v:xd*DF,why:'That is in µg/mL. Divide by 1000 for mg/mL.'},{v:(m*A+b)*DF/1000,why:'You put the absorbance in as x. Solve for x: x = (y − b) ÷ m.'}];
+    if(b>=0.005)mist.push({v:A/m*DF/1000,why:'You ignored the y-intercept: x = (y − b) ÷ m.'});
+    return{p:{v:v,m:m,b:b,A:A,DF:DF},passage:`<p>A Bradford standard curve gives the trendline y = ${gv(m)}x${b>0?' + '+fx(b,3):''}, where y is A<sub>595</sub> and x is protein concentration in µg/mL. A protein sample is diluted 1 in ${DF} and the diluted sample reads A<sub>595</sub> = ${fx(A,3)}.</p>`,
+     parts:[{q:'Calculate the protein concentration of the undiluted sample',unit:'mg/mL',fmt:dp3(ans),ans:ans,steps:[
+       `Solve the trendline for x: x = (y − b) ÷ m = (${fx(A,3)} − ${fx(b,3)}) ÷ ${gv(m)} = ${n4(xd)} µg/mL (diluted sample)`,
+       `Undiluted: ${n4(xd)} µg/mL × ${DF} = ${n4(xd*DF)} µg/mL`,`In mg/mL: ${n4(xd*DF)} ÷ 1000 = ${n4(ans)} mg/mL`],mistakes:mist}]};
+  }
+  if(v==='biuret'){
+    const m=r.step(0.035,0.065,0.001),b=r.step(0,0.030,0.001),DF=r.pick([2,4,5,10]),xt=r.step(1.0,9.0,0.1),A=clean(Number((m*xt+b).toFixed(3)));
+    const xd=(A-b)/m,ans=xd*DF,mist=[{v:xd,why:'You left out the dilution factor.'},{v:(m*A+b)*DF,why:'You put the absorbance in as x. Solve for x: x = (y − b) ÷ m.'}];
+    if(b>=0.005)mist.push({v:A/m*DF,why:'You ignored the y-intercept: x = (y − b) ÷ m.'});
+    return{p:{v:v,m:m,b:b,A:A,DF:DF},passage:`<p>A Biuret BSA standard curve gives the trendline y = ${fx(m,3)}x${b>0?' + '+fx(b,3):''}, where y is A<sub>540</sub> and x is protein concentration in mg/mL. A beef extract is diluted 1 in ${DF} before the Biuret assay and reads A<sub>540</sub> = ${fx(A,3)}.</p>`,
+     parts:[{q:'Calculate the protein concentration of the undiluted extract',unit:'mg/mL',fmt:dp3(ans),ans:ans,steps:[
+       `x = (y − b) ÷ m = (${fx(A,3)} − ${fx(b,3)}) ÷ ${fx(m,3)} = ${n4(xd)} mg/mL (diluted extract)`,`Undiluted: ${n4(xd)} mg/mL × ${DF} = ${n4(ans)} mg/mL`],mistakes:mist}]};
+  }
+  const m=r.step(0.0200,0.0350,0.0005),xt=r.step(2.0,30.0,0.1),A=clean(Number((m*xt).toFixed(3))),x=A/m;
+  return{p:{v:'ponceau',m:m,A:A},passage:`<p>In Lab 1, a Ponceau Red standard curve (trendline forced through 0,0) gives y = ${gv(m)}x, where y is A<sub>500</sub> and x is concentration in µM. One of your serial dilutions reads A<sub>500</sub> = ${fx(A,3)}.</p>`,
+   parts:[{q:'Calculate the Ponceau Red concentration of this dilution',unit:'µM',fmt:DP(1),ans:x,steps:[`x = y ÷ m = ${fx(A,3)} ÷ ${gv(m)} = ${n4(x)} µM`],
+    mistakes:[{v:A*m,why:'Divide the absorbance by the slope (x = y ÷ m); do not multiply.'}]}]};
+}});
+
+/* ---------- Module 4: growth, counting, antibiotics ---------- */
+function hm(min){const h=Math.floor(min/60),m=min%60;if(h===0)return `${m} minutes`;if(m===0)return `${h} hour${h>1?'s':''}`;return `${h} hour${h>1?'s':''} and ${m} minutes`;}
+def({id:'growth',mod:'M4',name:'Exponential growth (N = N₀ × 2ⁿ)',src:'L8: Bacterial Growth Rates; Logarithmic Growth',gen(r){
+  const N0=r.pick([10,20,50,100,200,500,1000,2500,5000]),g=r.pick([20,25,30,40,45,60,90,120]),n=r.int(3,24),t=n*g,N=N0*Math.pow(2,n);
+  if(N>1e13)return null;
+  return{p:{N0:N0,g:g,t:t},passage:`<p>Under ideal conditions a bacterium divides every ${g} minutes. A culture starts with ${gv(N0)} cells and grows without limits for ${hm(t)}.</p>`,
+   parts:[{q:'Calculate the number of cells at the end',unit:'cells',fmt:cntFmt(N),ans:N,steps:[
+     `Time in minutes: ${hm(t)} = ${t} minutes`,`Number of doublings: n = ${t} ÷ ${g} = ${n}`,
+     `N = N<sub>0</sub> × 2<sup>n</sup> = ${gv(N0)} × 2<sup>${n}</sup> = ${gv(N0)} × ${gv(Math.pow(2,n))} = ${gv(N)}`],
+    mistakes:[{v:N0*n,why:'You multiplied by n. Each doubling multiplies the population by 2: N = N₀ × 2ⁿ.'},{v:N0*2*n,why:'Doublings multiply: use 2ⁿ, not 2 × n.'},
+     {v:N*2,why:`Check the number of doublings: n = ${t} ÷ ${g} = ${n}.`},{v:N/2,why:`Check the number of doublings: n = ${t} ÷ ${g} = ${n}.`}]}]};
+}});
+def({id:'dbl',mod:'M4',name:'Doubling time from log-phase readings',src:'Lab 4: growth curve (doubling time); L8: Bacterial Growth Rates',gen(r){
+  const A1=r.step(0.020,0.100,0.001),gt=r.int(18,60),dt=r.pick([30,40,45,50,60,75,90,120]),A2=clean(Number((A1*Math.pow(2,dt/gt)).toFixed(3)));
+  if(A2>0.8||A2/A1<1.5)return null;
+  const t1=r.pick([30,45,60,90]),t2=t1+dt,ratio=A2/A1,n=Math.log10(ratio)/LOG10_2,g=dt/n;
+  return{p:{A1:A1,A2:A2,dt:dt},passage:`<p>During the log phase of a growth curve (Lab 4), a culture has an A<sub>600</sub> of ${fx(A1,3)} at ${t1} minutes and ${fx(A2,3)} at ${t2} minutes. In this range A<sub>600</sub> is proportional to the number of cells.</p>`,
+   parts:[{q:'Calculate the doubling (generation) time',unit:'min',fmt:DP(1),ans:g,steps:[
+     `Fold increase: ${fx(A2,3)} ÷ ${fx(A1,3)} = ${n4(ratio)}`,
+     `Number of doublings: 2<sup>n</sup> = ${n4(ratio)}, so n = log(${n4(ratio)}) ÷ log(2) = ${n4(Math.log10(ratio))} ÷ ${n4(LOG10_2)} = ${n4(n)}`,
+     `Doubling time = time elapsed ÷ n = ${dt} min ÷ ${n4(n)} = ${n4(g)} min`],
+    mistakes:[{v:dt/Math.log10(ratio),why:'log(ratio) counts powers of 10, not doublings. Divide log(ratio) by log(2) to get the number of doublings.'},
+     {v:dt/Math.log(ratio),why:'ln(ratio) is not the number of doublings. n = log(ratio) ÷ log(2).'},{v:dt/ratio,why:'The fold increase is not the number of doublings: 2ⁿ = fold increase.'}]}]};
+}});
+const TMIX=[{t:'1 mL of culture + 9 mL of broth',df:10},{t:'0.5 mL of culture + 4.5 mL of broth',df:10},{t:'1 mL of culture + 4 mL of broth',df:5},{t:'100 µL of culture + 900 µL of broth',df:10},{t:'0.2 mL of culture + 0.8 mL of broth',df:5},{t:'1 mL of culture + 1 mL of broth',df:2}];
+def({id:'turb',mod:'M4',name:'Turbidity estimate (A600 → cfu/mL)',src:'L8: Turbidity Estimates; Lab 4',gen(r){
+  const conv='For E. coli in this course, an A<sub>600</sub> of 1.0 corresponds to 1 × 10<sup>9</sup> cfu/mL.';
+  if(r.u()<0.35){
+    const A=r.step(0.050,0.950,0.001),c=A*1e9;
+    return{p:{v:'direct',A:A},passage:`<p>An E. coli culture has an A<sub>600</sub> of ${fx(A,3)}. ${conv}</p>`,
+     parts:[{q:'Calculate the turbidity estimate of the culture',unit:'cfu/mL',fmt:SCI2,ans:c,steps:[`cfu/mL = A<sub>600</sub> × (1 × 10<sup>9</sup> cfu/mL per absorbance unit) = ${fx(A,3)} × 10<sup>9</sup> = ${n4(c)} cfu/mL`],
+      mistakes:[{v:A*1e8,why:'The conversion is 1 × 10⁹ cfu/mL per A600 of 1.0 (equivalently 0.100 = 1 × 10⁸).'}]}]};
+  }
+  const mx=r.pick(TMIX),A=r.step(0.100,0.900,0.001),V=r.pick([5,10,25,50,100,250]);
+  if(mx.df===10&&A===0.45)return null;
+  const c=A*1e9*mx.df,tot=c*V;
+  return{p:{v:'dil',A:A,df:mx.df,V:V},passage:`<p>A student grows E. coli in ${V} mL of broth. A dilution of the culture (${mx.t}) has an A<sub>600</sub> of ${fx(A,3)}. ${conv}</p>`,
+   parts:[{q:'Calculate the turbidity estimate for the undiluted culture',unit:'cfu/mL',fmt:SCI2,ans:c,steps:[
+     `Diluted sample: ${fx(A,3)} × 10<sup>9</sup> = ${n4(A*1e9)} cfu/mL`,`Dilution factor = total ÷ culture volume = ${mx.df}`,`Undiluted: ${n4(A*1e9)} × ${mx.df} = ${n4(c)} cfu/mL`],
+    mistakes:[{v:A*1e9,why:'That is the diluted sample. Multiply by the dilution factor.'},{v:A*1e9/mx.df,why:'Multiply by the dilution factor; the undiluted culture is denser.'}]},
+   {q:`Calculate the total number of cfu in the original ${V} mL culture (ignore the small volume removed for the reading)`,unit:'cfu',fmt:SCI2,ans:tot,steps:[`Total = ${n4(c)} cfu/mL × ${V} mL = ${n4(tot)} cfu`],
+    mistakes:[{v:c,why:'That is per mL. Multiply by the culture volume.'},{v:A*1e9*V,why:'Use the undiluted concentration (include the dilution factor).'}]}]};
+}});
+
+const SCHEMES=[{a:1,b:9,f:10},{a:0.1,b:9.9,f:100},{a:0.5,b:4.5,f:10},{a:0.25,b:4.75,f:20},{a:0.2,b:4.8,f:25},{a:0.1,b:0.9,f:10},{a:1,b:99,f:100}];
+function noisy(r){return 0.75+0.5*r.u();}
+def({id:'plate',mod:'M4',name:'Viable counts from a serial dilution',src:'L8: Serial Dilution Counting; Working backwards through a serial dilution; Lab 4',gen(r){
+  if(r.u()<0.55){
+    const S=r.pick(SCHEMES),Tn=S.f>=100?r.int(3,4):(S.f>=20?r.int(3,5):r.int(4,7)),Vp=r.pick([0.1,0.1,0.2,0.5]),j=r.int(Tn-2,Tn),c=r.int(26,249);
+    const C0=c/Vp*Math.pow(S.f,j);if(C0<1e3||C0>5e10)return null;
+    const smp=r.pick(['an overnight E. coli culture','a soil suspension','a water sample','a milk sample']);
+    const rows=[],mist=[];
+    for(let i=Tn-2;i<=Tn;i++){
+      let val;if(i===j)val=c;else if(i<j){val=Math.max(251,Math.round(c*Math.pow(S.f,j-i)*noisy(r)));}else{val=Math.min(24,Math.round(c/Math.pow(S.f,i-j)*noisy(r)));}
+      const shown=val>2000?'TNTC (too many to count)':gv(val);rows.push(`<tr><td>${i}</td><td>${shown}</td></tr>`);
+      if(i!==j&&val<=2000&&val>0){const back=val/Vp*Math.pow(S.f,i);if(Math.abs(back-C0)<0.06*C0)return null;mist.push({v:back,why:'Use the plate with 25–250 colonies. Plates outside that range are not accurate.'});}
+    }
+    mist.unshift({v:c*Math.pow(S.f,j),why:'You left out the volume plated. Colonies ÷ volume plated gives cfu/mL in that tube.'},
+      {v:c*Vp*Math.pow(S.f,j),why:'Divide by the volume plated; do not multiply.'},
+      {v:c/Vp/Math.pow(S.f,j),why:'Multiply by the dilution factor; the original sample is more concentrated than the diluted tube.'},
+      {v:c/Vp*Math.pow(S.f,j-1),why:`Count the dilutions again: tube ${j} has been through ${j} dilutions.`},{v:c/Vp*Math.pow(S.f,j+1),why:`Count the dilutions again: tube ${j} has been through ${j} dilutions.`});
+    if(S.f!==10)mist.push({v:c/Vp*Math.pow(10,j),why:`Each transfer here is a 1 in ${S.f} dilution, not 1 in 10: (${gv(S.a)} + ${gv(S.b)}) ÷ ${gv(S.a)} = ${S.f}.`});
+    if(Math.abs(S.b/S.a-S.f)>0.01)mist.push({v:c/Vp*Math.pow(S.b/S.a,j),why:`The dilution factor is total ÷ sample = (${gv(S.a)} + ${gv(S.b)}) ÷ ${gv(S.a)} = ${S.f}, not ${gv(S.b)} ÷ ${gv(S.a)}.`});
+    return{p:{v:'three',a:S.a,b:S.b,f:S.f,j:j,c:c,Vp:Vp},
+     passage:`<p>${smp.charAt(0).toUpperCase()+smp.slice(1)} is serially diluted: ${gv(S.a)} mL of the sample is added to ${gv(S.b)} mL of sterile broth (tube 1), then ${gv(S.a)} mL of tube 1 is added to ${gv(S.b)} mL of broth (tube 2), and so on up to tube ${Tn}. ${gv(Vp)} mL from each of tubes ${Tn-2}, ${Tn-1} and ${Tn} is spread on a plate. After incubation:</p><table><thead><tr><th>Tube</th><th>Colonies</th></tr></thead><tbody>${rows.join('')}</tbody></table>`,
+     parts:[{q:'Calculate the concentration of bacteria in the original sample',unit:'cfu/mL',fmt:SCI2,ans:C0,steps:[
+       `Each transfer is a 1 in (${gv(S.a)} + ${gv(S.b)}) ÷ ${gv(S.a)} = 1 in ${S.f} dilution.`,
+       `Use the plate in the countable range (25–250 colonies): tube ${j}, ${c} colonies.`,
+       `cfu/mL in tube ${j} = colonies ÷ volume plated = ${c} ÷ ${gv(Vp)} mL = ${n4(c/Vp)} cfu/mL`,
+       `Tube ${j} has been diluted ${j} times by ${S.f}: dilution factor = ${S.f}<sup>${j}</sup> = ${gv(Math.pow(S.f,j))}`,
+       `Original sample = ${n4(c/Vp)} × ${gv(Math.pow(S.f,j))} = ${n4(C0)} cfu/mL`],mistakes:mist}]};
+  }
+  const ctx=r.pick([{s:'pasteurized milk',tn:'a 250 mL glass of this milk',V:250,lo:1e3,hi:2e6},{s:'well water',tn:'a 500 mL bottle of this water',V:500,lo:1e3,hi:1e6},{s:'an overnight E. coli culture',tn:'the 50 mL culture',V:50,lo:1e7,hi:5e10},{s:'apple juice',tn:'a 355 mL can of this juice',V:355,lo:1e3,hi:1e6}]);
+  const k=r.int(2,4),st=[];for(let i=0;i<k;i++)st.push(r.pick(SCHEMES));
+  const Vp=r.pick([0.1,0.1,0.2,0.5]),c=r.int(25,250),DF=st.reduce((x,s)=>x*s.f,1),C0=c/Vp*DF;
+  if(C0<ctx.lo||C0>ctx.hi)return null;
+  const fs=st.map(s=>s.f);if(fs.join()==='100,100,100,10'&&Vp===0.2&&c===78)return null;
+  let desc=`They add ${gv(st[0].a)} mL of the ${ctx.s.replace(/^an? /,'')} to ${gv(st[0].b)} mL of sterile broth`;
+  for(let i=1;i<k;i++)desc+=`, then transfer ${gv(st[i].a)} mL of that tube into ${gv(st[i].b)} mL of sterile broth`;
+  desc+=`. Finally, they spread ${gv(Vp)} mL from the last tube on a nutrient agar plate. After incubation the plate has ${c} colonies.`;
+  const prod=st.map(s=>s.f).join(' × ');
+  const mist=[{v:c*DF,why:'You left out the volume plated. Colonies ÷ volume plated gives cfu/mL in the last tube.'},{v:c*Vp*DF,why:'Divide by the volume plated; do not multiply.'},{v:c/Vp/DF,why:'Multiply by the dilution factor; the original sample is more concentrated than the diluted tube.'}];
+  if(st.some(s=>s.f!==10))mist.push({v:c/Vp*Math.pow(10,k),why:'Not every step is a 1 in 10 dilution. Work out each one: (sample + broth) ÷ sample.'});
+  if(st.some(s=>Math.abs(s.b/s.a-s.f)>0.01))mist.push({v:c/Vp*st.reduce((x,s)=>x*s.b/s.a,1),why:`Each dilution factor is total volume ÷ sample volume, e.g., (${gv(st[0].a)} + ${gv(st[0].b)}) ÷ ${gv(st[0].a)} = ${st[0].f}, not broth ÷ sample (${gv(st[0].b)} ÷ ${gv(st[0].a)} = ${gv(clean(st[0].b/st[0].a))}).`});
+  return{p:{v:'chain',st:st.map(s=>[s.a,s.b]),Vp:Vp,c:c,V:ctx.V},passage:`<p>A student tests ${ctx.s}. ${desc}</p>`,
+   parts:[{q:`Calculate the concentration of bacteria in the ${ctx.s.replace(/^an? /,'')}`,unit:'cfu/mL',fmt:SCI2,ans:C0,steps:[
+     `cfu/mL in the last tube = ${c} colonies ÷ ${gv(Vp)} mL = ${n4(c/Vp)} cfu/mL`,
+     `Dilution factor of each step = (sample + broth) ÷ sample: `+st.map(s=>`(${gv(s.a)} + ${gv(s.b)}) ÷ ${gv(s.a)} = ${s.f}`).join('; '),
+     `Total dilution factor = ${prod} = ${gv(DF)}`,`Original = ${n4(c/Vp)} × ${gv(DF)} = ${n4(C0)} cfu/mL`],mistakes:mist},
+    {q:`Calculate the number of colony-forming units in ${ctx.tn}`,unit:'cfu',fmt:SCI2,ans:C0*ctx.V,steps:[`Total = ${n4(C0)} cfu/mL × ${ctx.V} mL = ${n4(C0*ctx.V)} cfu`],
+     mistakes:[{v:C0,why:`That is per mL. Multiply by ${ctx.V} mL.`},{v:C0/ctx.V,why:'Multiply by the volume; do not divide.'}]}]};
+}});
+
+def({id:'pdesign',mod:'M4',name:'Choosing the dilution to plate (Lab 4)',src:'Lab 4: Determination of appropriate dilution',gen(r){
+  const A=r.step(0.050,0.900,0.001),cpm=A*1e9;let k=-1,cnt=0;
+  for(let i=1;i<=10;i++){const x=cpm*0.1/Math.pow(10,i);if(x>=25&&x<=250){k=i;cnt=x;}}
+  if(k<0||cnt<26||cnt>249)return null;
+  return{p:{A:A},passage:`<p>An E. coli culture has an A<sub>600</sub> of ${fx(A,3)} (in this course, an A<sub>600</sub> of 1.0 = 1 × 10<sup>9</sup> cfu/mL). You will make a series of 1:10 dilutions and spread 0.1 mL of one tube on a plate. You want 25–250 colonies on the plate.</p>`,
+   parts:[{q:'Calculate how many 1:10 dilutions are needed before plating',unit:'',fmt:INT,ans:k,steps:[
+     `Culture: ${fx(A,3)} × 10<sup>9</sup> = ${n4(cpm)} cfu/mL`,`Plating 0.1 mL of undiluted culture would give ${n4(cpm*0.1)} colonies`,
+     `Each 1:10 dilution divides that by 10. After ${k} dilutions: ${n4(cpm*0.1)} ÷ 10<sup>${k}</sup> = ${n4(cnt)} colonies, which is in the 25–250 range.`,
+     `(After ${k-1} dilutions it would be about ${fx(cnt*10,0)}; after ${k+1}, about ${fx(cnt/10,0)}.)`],
+    mistakes:[{v:k-1,why:`Too few dilutions: the plate would have about ${fx(cnt*10,0)} colonies.`},{v:k+1,why:`Too many dilutions: the plate would have about ${fx(cnt/10,0)} colonies.`}]},
+   {q:'Calculate the number of colonies you expect on that plate',unit:'colonies',fmt:DP(0),ans:cnt,steps:[`${n4(cpm)} cfu/mL × 0.1 mL ÷ 10<sup>${k}</sup> = ${n4(cnt)} colonies`],
+    mistakes:[{v:cnt*10,why:'Include the 0.1 mL plated volume.'},{v:cnt/10,why:`Check the number of dilutions (${k}).`}]}]};
+}});
+
+const CHAMB=[{t:'1 mm × 1 mm and 0.1 mm deep',w:1,d:0.1,lo:10,hi:200},{t:'0.25 mm × 0.25 mm and 0.1 mm deep',w:0.25,d:0.1,lo:5,hi:80},{t:'0.2 mm × 0.2 mm and 0.1 mm deep',w:0.2,d:0.1,lo:5,hi:60},{t:'0.05 mm × 0.05 mm and 0.02 mm deep',w:0.05,d:0.02,lo:3,hi:40}];
+def({id:'chamber',mod:'M4',name:'Counting chamber (cells/mL)',src:'L8: Counting Chamber (Total/Whole)',gen(r){
+  const ch=r.pick(CHAMB),ns=r.pick([1,1,4,5]),cs=[];for(let i=0;i<ns;i++)cs.push(r.int(ch.lo,ch.hi));
+  const dil=r.pick([{df:1,t:''},{df:1,t:''},{df:2,t:' The sample was first mixed with an equal volume of stain (a 1 in 2 dilution).'},{df:10,t:' The sample was first diluted 1 in 10.'}]);
+  const sum=cs.reduce((a,b)=>a+b,0),avg=sum/ns,Vmm=ch.w*ch.w*ch.d,Vml=Vmm/1000,ans=avg*dil.df/Vml;
+  const mist=[{v:avg*dil.df/Vmm,why:'You left the volume in mm³. Convert to cm³ (1 cm³ = 1 mL): divide each dimension in mm by 10.'}];
+  if(ns>1)mist.push({v:sum*dil.df/Vml,why:'Average the squares first; each count is for one square.'});
+  if(dil.df>1)mist.push({v:avg/Vml,why:'You left out the dilution factor.'});
+  const ctext=ns===1?`${cs[0]} bacteria are counted in one square`:`The counts in ${ns} squares are ${cs.join(', ')}`;
+  return{p:{w:ch.w,d:ch.d,cs:cs,df:dil.df},passage:`<p>A bacterial suspension is loaded into a counting chamber. Each square is ${ch.t}. ${ctext}.${dil.t}</p>`,
+   parts:[{q:'Calculate the cell concentration of the original suspension',unit:'cells/mL',fmt:SCI2,ans:ans,steps:[
+     ns>1?`Average count per square = (${cs.join(' + ')}) ÷ ${ns} = ${n4(avg)}`:`Count in one square = ${cs[0]}`,
+     `Square volume in cm (1 cm³ = 1 mL): ${gv(clean(ch.w/10))} cm × ${gv(clean(ch.w/10))} cm × ${gv(clean(ch.d/10))} cm = ${n4(Vml)} mL`,
+     `Concentration = ${n4(avg)} ÷ ${n4(Vml)} mL = ${n4(avg/Vml)} cells/mL`+(dil.df>1?`; × ${dil.df} for the dilution = ${n4(ans)} cells/mL`:'')],mistakes:mist}]};
+}});
+
+def({id:'ti',mod:'M4',name:'Therapeutic index',src:'L8: From Growing Bacteria, to Killing Them; L9: Therapeutic Index Examples',gen(r){
+  const v=r.pick(['same','units','td']),ED=r.step(0.5,50,0.5),TIt=r.pick([1.5,2,3,5,8,10,15,20,40,75,120,250]),TD=clean(Number((ED*TIt).toFixed(1))),TI=TD/ED;
+  if(v==='same'||(v==='units'&&TD<100))return{p:{v:'same',TD:TD,ED:ED},passage:`<p>In animal studies, an experimental antibiotic has an effective dose of ${gv(ED)} mg/kg and a toxic dose of ${gv(TD)} mg/kg.</p>`,
+   parts:[{q:'Calculate the therapeutic index',unit:'',fmt:dp3(TI),ans:TI,steps:[`TI = toxic dose ÷ effective dose = ${gv(TD)} ÷ ${gv(ED)} = ${n4(TI)}`,'A larger TI means a wider safety margin between the dose that works and the dose that harms.'],
+    mistakes:[{v:ED/TD,why:'The ratio is upside down: TI = toxic dose ÷ effective dose.'}]}]};
+  if(v==='units'&&TD>=100){const TDg=clean(TD/1000);return{p:{v:v,TD:TD,ED:ED},passage:`<p>An experimental antibiotic has an effective dose of ${gv(ED)} mg/kg and a toxic dose of ${gv(TDg)} g/kg.</p>`,
+   parts:[{q:'Calculate the therapeutic index',unit:'',fmt:dp3(TI),ans:TI,steps:[`Same units: toxic dose = ${gv(TDg)} g/kg = ${gv(TD)} mg/kg`,`TI = ${gv(TD)} ÷ ${gv(ED)} = ${n4(TI)}`],
+    mistakes:[{v:TDg/ED,why:'Convert g/kg to mg/kg before dividing.'},{v:ED/TD,why:'The ratio is upside down: TI = toxic dose ÷ effective dose.'}]}]};}
+  const TIg=r.pick([2,3,5,10,20,50,100]),TDx=TIg*ED;
+  return{p:{v:v,TI:TIg,ED:ED},passage:`<p>An antibiotic has a therapeutic index of ${TIg} and an effective dose of ${gv(ED)} mg/kg.</p>`,
+   parts:[{q:'Calculate the toxic dose',unit:'mg/kg',fmt:dp3(TDx),ans:TDx,steps:[`TI = toxic dose ÷ effective dose, so toxic dose = TI × effective dose = ${TIg} × ${gv(ED)} mg/kg = ${n4(TDx)} mg/kg`],
+    mistakes:[{v:ED/TIg,why:'Rearrange TI = TD ÷ ED: TD = TI × ED.'}]}]};
+}});
+
+/* ---------- Module 5: enzyme kinetics ---------- */
+def({id:'v0',mod:'M5',name:'Initial velocity from concentration change',src:'L10: Measuring Reaction Rate / Velocity; Initial Rate & Reaction Conditions',gen(r){
+  if(r.u()<0.6){
+    const um=r.u()<0.5,X=um?r.step(5,200,1):r.step(0.05,0.50,0.01),u=um?'µM':'mM',t=r.pick([10,15,20,30,40,45,60,90,120]),v=X/(t/60);
+    return{p:{v:'prod',X:X,t:t},passage:`<p>In an enzyme assay, the product concentration rises steadily from 0 to ${um?gv(X):fx(X,2)} ${u} in the first ${t} seconds.</p>`,
+     parts:[{q:'Calculate the initial velocity v<sub>0</sub>',unit:u+'/min',fmt:dp3(v),ans:v,steps:[
+       `Time in minutes: ${t} s ÷ 60 = ${n4(t/60)} min`,`v<sub>0</sub> = Δ[P] ÷ Δt = ${um?gv(X):fx(X,2)} ${u} ÷ ${n4(t/60)} min = ${n4(v)} ${u}/min`],
+      mistakes:[{v:X/t,why:'That is the rate per second. Convert the time to minutes.'},{v:X/(t*60),why:'To convert seconds to minutes, divide by 60 (not multiply).'}]}]};
+  }
+  const S1=r.step(1.00,10.00,0.01),fr=r.step(0.02,0.09,0.01),D=clean(Number((S1*fr).toFixed(2)));if(D<=0||D/S1>=0.10)return null;
+  const S2=clean(S1-D),tm=r.pick([0.5,1,2,3,5]),v=D/tm;
+  return{p:{v:'sub',S1:S1,S2:S2,tm:tm},passage:`<p>In an enzyme assay, the substrate concentration falls from ${fx(S1,2)} mM to ${fx(S2,2)} mM in the first ${gv(tm)} minute${tm===1?'':'s'}.</p>`,
+   parts:[{q:'Calculate the initial velocity v<sub>0</sub>',unit:'mM/min',fmt:dp3(v),ans:v,steps:[
+     `Δ[S] = ${fx(S1,2)} − ${fx(S2,2)} = ${fx(D,2)} mM (v<sub>0</sub> = −Δ[S]/Δt is reported as a positive rate)`,`v<sub>0</sub> = ${fx(D,2)} mM ÷ ${gv(tm)} min = ${n4(v)} mM/min`,
+     `Less than 10% of the substrate was used (${n4(100*D/S1)}%), so this is a valid initial rate.`],
+    mistakes:[{v:S2/tm,why:'Use the change in concentration, not the final concentration.'},{v:S1/tm,why:'Use the change in concentration, not the starting concentration.'},{v:D/(tm*60),why:'The time is already in minutes.'}]}]};
+}});
+
+def({id:'v0lab',mod:'M5',name:'v₀ from absorbance readings (Lab 5 method)',src:'Lab 5: Calculate the linear velocity (average change per minute)',gen(r){
+  const k=r.step(0.050,0.350,0.001),A0=r.step(0,0.030,0.001),ts=[20,40,60,80,100,120],A=[];
+  for(const t of ts){A.push(clean(Number((A0+k*t/60+r.step(-0.003,0.003,0.001)).toFixed(3))));}
+  for(let i=1;i<A.length;i++)if(A[i]<=A[i-1])return null;
+  const a=A[5]-A[2],b=A[4]-A[1],c=A[3]-A[0],v=(a+b+c)/3,lab=['0:20','0:40','1:00','1:20','1:40','2:00'];
+  return{p:{A:A},passage:`<p>Alkaline phosphatase is added to pNPP in a cuvette and A<sub>405</sub> is read every 20 seconds:</p><table><thead><tr><th>Time (min:s)</th>${lab.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody><tr><td>A<sub>405</sub></td>${A.map(x=>`<td>${fx(x,3)}</td>`).join('')}</tr></tbody></table><p>Lab 5 calculates v<sub>0</sub> as the average of three 1-minute changes: (2:00 − 1:00), (1:40 − 0:40) and (1:20 − 0:20).</p>`,
+   parts:[{q:'Calculate v<sub>0</sub>',unit:'ΔA/min',fmt:DP(3),ans:v,steps:[
+     `a = A(2:00) − A(1:00) = ${fx(A[5],3)} − ${fx(A[2],3)} = ${fx(a,3)}`,`b = A(1:40) − A(0:40) = ${fx(A[4],3)} − ${fx(A[1],3)} = ${fx(b,3)}`,
+     `c = A(1:20) − A(0:20) = ${fx(A[3],3)} − ${fx(A[0],3)} = ${fx(c,3)}`,`Each difference spans 1 minute, so v<sub>0</sub> = (a + b + c) ÷ 3 = ${n4(v)} ΔA/min`],
+    mistakes:[{v:(A[5]-A[0])/5,why:'That is the average change per 20 seconds. Each Lab 5 difference spans a full minute.'},{v:A[5]-A[0],why:'0:20 to 2:00 is 100 seconds, not 1 minute.'},{v:a+b+c,why:'Divide the sum of the three differences by 3 to average them.'}]}]};
+}});
+
+def({id:'mm',mod:'M5',name:'Michaelis-Menten equation',src:'L11: Michaelis-Menten Equation',gen(r){
+  const v=r.pick(['frac','v0','v0','S','Km']);
+  if(v==='frac'){
+    const k=r.pick([0.25,0.5,1,2,3,4,9,19]),Km=r.step(0.5,20,0.5),S=clean(k*Km),pct=100*S/(Km+S);
+    return{p:{v:v,Km:Km,S:S},passage:`<p>An enzyme follows Michaelis-Menten kinetics with K<sub>m</sub> = ${gv(Km)} mM. The substrate concentration is ${gv(S)} mM.</p>`,
+     parts:[{q:'Calculate v<sub>0</sub> as a percentage of V<sub>max</sub>',unit:'%',fmt:DP(1),ans:pct,steps:[
+       `v<sub>0</sub> ÷ V<sub>max</sub> = [S] ÷ (K<sub>m</sub> + [S]) = ${gv(S)} ÷ (${gv(Km)} + ${gv(S)}) = ${n4(S/(Km+S))}`,`As a percentage: ${n4(pct)}% of V<sub>max</sub>`],
+      mistakes:[{v:50,why:'v₀ is ½ Vmax only when [S] = Km.'},{v:100*Km/(Km+S),why:'The numerator is [S], not Km.'},{v:100*S/Km,why:'The denominator is Km + [S], not Km alone.'}]}]};
+  }
+  if(v==='v0'){
+    const Vmax=r.step(10,500,5),Km=r.step(5,500,5),kS=r.pick([0.2,0.5,1,1.5,2,3,5]);
+    const kmIn=r.u()<0.5?'µM':'mM',sIn=r.u()<0.5?'µM':'mM',SuM=Km*kS,Kshow=kmIn==='µM'?Km:clean(Km/1000),Sshow=sIn==='µM'?clean(Number(SuM.toPrecision(3))):clean(Number((SuM/1000).toPrecision(3)));
+    const SuM2=sIn==='µM'?Sshow:Sshow*1000,v0=Vmax*SuM2/(Km+SuM2);
+    const mist=[{v:Vmax*SuM2/Km,why:'The denominator is Km + [S], not Km alone.'},{v:Vmax/2,why:'v₀ = ½ Vmax only when [S] = Km.'}];
+    if(kmIn!==sIn)mist.push({v:Vmax*Sshow/(Kshow+Sshow),why:'Km and [S] must be in the same units before using the equation.'});
+    return{p:{v:v,Vmax:Vmax,KmuM:Km,SuM:SuM2},passage:`<p>An enzyme has V<sub>max</sub> = ${gv(Vmax)} µM/min and K<sub>m</sub> = ${gv(Kshow)} ${kmIn}. The substrate concentration is ${gv(Sshow)} ${sIn}.</p>`,
+     parts:[{q:'Calculate the initial velocity v<sub>0</sub>',unit:'µM/min',fmt:dp3(v0),ans:v0,steps:[
+       (kmIn!==sIn?`Same units: K<sub>m</sub> = ${gv(Km)} µM; [S] = ${gv(SuM2)} µM`:`K<sub>m</sub> and [S] are both in ${kmIn}.`),
+       `v<sub>0</sub> = V<sub>max</sub>[S] ÷ (K<sub>m</sub> + [S]) = (${gv(Vmax)} × ${gv(SuM2)}) ÷ (${gv(Km)} + ${gv(SuM2)}) = ${n4(v0)} µM/min`],mistakes:mist}]};
+  }
+  if(v==='S'){
+    const f=r.pick([0.25,0.75,0.8,0.9,0.95,0.2,0.6]),Km=r.step(0.5,50,0.5),S=f*Km/(1-f);
+    return{p:{v:v,f:f,Km:Km},passage:`<p>An enzyme has K<sub>m</sub> = ${gv(Km)} mM.</p>`,
+     parts:[{q:`Calculate the substrate concentration needed for v<sub>0</sub> to be ${Math.round(f*100)}% of V<sub>max</sub>`,unit:'mM',fmt:dp3(S),ans:S,steps:[
+       `${gv(f)} V<sub>max</sub> = V<sub>max</sub>[S] ÷ (K<sub>m</sub> + [S]); cancel V<sub>max</sub>: ${gv(f)}(K<sub>m</sub> + [S]) = [S]`,
+       `${gv(f)}K<sub>m</sub> = [S](1 − ${gv(f)}), so [S] = ${gv(f)}K<sub>m</sub> ÷ ${gv(clean(1-f))}`,`[S] = ${gv(f)} × ${gv(Km)} ÷ ${gv(clean(1-f))} = ${n4(S)} mM`],
+      mistakes:[{v:f*Km,why:'v₀/Vmax = [S]/(Km + [S]); solve for [S] instead of multiplying Km by the fraction.'},{v:Km/f,why:'Rearrange carefully: [S] = f·Km ÷ (1 − f).'},{v:Km/(1-f),why:'Rearrange carefully: [S] = f·Km ÷ (1 − f).'}]}]};
+  }
+  const Vmax=r.step(20,400,5),Kt=r.step(5,300,5),S=r.step(5,500,5),v0=clean(Number((Vmax*S/(Kt+S)).toPrecision(3))),Km=S*(Vmax-v0)/v0;
+  if(v0>=Vmax||Km<=0)return null;
+  return{p:{v:'Km',Vmax:Vmax,S:S,v0:v0},passage:`<p>An enzyme has V<sub>max</sub> = ${gv(Vmax)} µM/min. At [S] = ${gv(S)} µM, v<sub>0</sub> = ${gv(v0)} µM/min.</p>`,
+   parts:[{q:'Calculate K<sub>m</sub>',unit:'µM',fmt:dp3(Km),ans:Km,steps:[
+     `v<sub>0</sub>(K<sub>m</sub> + [S]) = V<sub>max</sub>[S], so K<sub>m</sub> = [S](V<sub>max</sub> − v<sub>0</sub>) ÷ v<sub>0</sub>`,`K<sub>m</sub> = ${gv(S)} × (${gv(Vmax)} − ${gv(v0)}) ÷ ${gv(v0)} = ${n4(Km)} µM`],
+    mistakes:[{v:S*v0/Vmax,why:'Rearrange the equation for Km: Km = [S](Vmax − v₀) ÷ v₀.'},{v:S*v0/(Vmax-v0),why:'Your rearrangement is upside down: Km = [S](Vmax − v₀) ÷ v₀.'},{v:S,why:'Km is the [S] that gives ½ Vmax. Here v₀ is not ½ Vmax, so Km is not equal to this [S].'}]}]};
+}});
+
+def({id:'lb',mod:'M5',name:'Lineweaver-Burk: Vmax and Km',src:'L11: Manipulating M-M to Simplify Analysis; Lab 5',gen(r){
+  const v=r.pick(['eq','eq','int','lab']);
+  if(v==='lab'){
+    const Vt=r.step(0.100,0.600,0.001),Kt=r.step(0.05,2.00,0.01),b=Number((1/Vt).toPrecision(4)),m=Number((Kt/Vt).toPrecision(4)),Vmax=1/b,Km=m/b;
+    return{p:{v:v,m:m,b:b},passage:`<p>In Lab 5, a Lineweaver-Burk plot of 1/v<sub>0</sub> (min, with v<sub>0</sub> in ΔA/min) against 1/[pNPP] (mM<sup>−1</sup>) gives the trendline y = ${sig(m,4)}x + ${sig(b,4)}.</p>`,
+     parts:[{q:'Calculate V<sub>max</sub>',unit:'ΔA/min',fmt:DP(3),ans:Vmax,steps:[`The y-intercept is 1/V<sub>max</sub> = ${sig(b,4)} min`,`V<sub>max</sub> = 1 ÷ ${sig(b,4)} = ${n4(Vmax)} ΔA/min`],
+       mistakes:[{v:b,why:'The y-intercept is 1/Vmax. Take its reciprocal.'},{v:1/m,why:'Vmax comes from the y-intercept, not the slope.'}]},
+      {q:'Calculate K<sub>m</sub>',unit:'mM',fmt:dp3(Km),ans:Km,steps:[`The slope is K<sub>m</sub>/V<sub>max</sub>, so K<sub>m</sub> = slope × V<sub>max</sub> = slope ÷ y-intercept`,`K<sub>m</sub> = ${sig(m,4)} ÷ ${sig(b,4)} = ${n4(Km)} mM`,`(Equivalently, the x-intercept is −1/K<sub>m</sub> = −${n4(b/m)} mM<sup>−1</sup>.)`],
+       mistakes:[{v:b/m,why:'Km = slope ÷ y-intercept (slope × Vmax), not y-intercept ÷ slope.'},{v:m,why:'The slope is Km/Vmax, not Km. Multiply by Vmax.'},{v:m*b,why:'Km = slope × Vmax = slope ÷ y-intercept.'}]}]};
+  }
+  const Vt=r.step(5,200,1),Kt=r.step(5,500,1);
+  if(v==='eq'){
+    const b=Number((1/Vt).toPrecision(4)),m=Number((Kt/Vt).toPrecision(4)),Vmax=1/b,Km=m/b;
+    return{p:{v:v,m:m,b:b},passage:`<p>A Lineweaver-Burk plot of 1/v<sub>0</sub> (min/µM) against 1/[S] (µM<sup>−1</sup>) gives the trendline y = ${sig(m,4)}x + ${sig(b,4)}.</p>`,
+     parts:[{q:'Calculate V<sub>max</sub>',unit:'µM/min',fmt:dp3(Vmax),ans:Vmax,steps:[`The y-intercept is 1/V<sub>max</sub> = ${sig(b,4)} min/µM`,`V<sub>max</sub> = 1 ÷ ${sig(b,4)} = ${n4(Vmax)} µM/min`],
+       mistakes:[{v:b,why:'The y-intercept is 1/Vmax. Take its reciprocal.'},{v:1/m,why:'Vmax comes from the y-intercept, not the slope.'}]},
+      {q:'Calculate K<sub>m</sub>',unit:'µM',fmt:dp3(Km),ans:Km,steps:[`The slope is K<sub>m</sub>/V<sub>max</sub>, so K<sub>m</sub> = slope × V<sub>max</sub>`,`K<sub>m</sub> = ${sig(m,4)} min × ${n4(Vmax)} µM/min = ${n4(Km)} µM`,`(Equivalently, the x-intercept is −1/K<sub>m</sub> = −${n4(b/m)} µM<sup>−1</sup>.)`],
+       mistakes:[{v:b/m,why:'Km = slope × Vmax (slope ÷ y-intercept), not y-intercept ÷ slope.'},{v:m,why:'The slope is Km/Vmax, not Km. Multiply by Vmax.'},{v:m*b,why:'Km = slope × Vmax = slope ÷ y-intercept.'}]}]};
+  }
+  const xi=Number((-1/Kt).toPrecision(4)),yi=Number((1/Vt).toPrecision(4)),Km=-1/xi,Vmax=1/yi;
+  return{p:{v:'int',xi:xi,yi:yi},passage:`<p>On a Lineweaver-Burk plot (1/v<sub>0</sub> in min/µM against 1/[S] in µM<sup>−1</sup>), the line crosses the x-axis at ${sig(xi,4)} µM<sup>−1</sup> and the y-axis at ${sig(yi,4)} min/µM.</p>`,
+   parts:[{q:'Calculate K<sub>m</sub>',unit:'µM',fmt:dp3(Km),ans:Km,steps:[`The x-intercept is −1/K<sub>m</sub>, so K<sub>m</sub> = −1 ÷ (x-intercept) = −1 ÷ (${sig(xi,4)}) = ${n4(Km)} µM`],
+     mistakes:[{v:-xi,why:'The x-intercept is −1/Km. Take the negative reciprocal.'},{v:1/xi,why:'Km is positive: Km = −1 ÷ (x-intercept).'}]},
+    {q:'Calculate V<sub>max</sub>',unit:'µM/min',fmt:dp3(Vmax),ans:Vmax,steps:[`The y-intercept is 1/V<sub>max</sub>, so V<sub>max</sub> = 1 ÷ ${sig(yi,4)} = ${n4(Vmax)} µM/min`],
+     mistakes:[{v:yi,why:'The y-intercept is 1/Vmax. Take its reciprocal.'}]}]};
+}});
+
+def({id:'units',mod:'M5',name:'Enzyme units (1 U = 1 µmol/min)',src:'L11: Enzyme Standardization; L12: Recall: Concept of an Enzymatic Unit of Activity',gen(r){
+  if(r.u()<0.6){
+    const X=r.step(0.5,50,0.5),tt=r.pick([{v:20,u:'s'},{v:30,u:'s'},{v:90,u:'s'},{v:1,u:'min'},{v:2,u:'min'},{v:5,u:'min'},{v:10,u:'min'}]),tm=tt.u==='s'?tt.v/60:tt.v,U=X/tm;
+    const mist=[{v:X*tm,why:'Units are µmol per minute: divide by the time.'}];if(tt.u==='s')mist.push({v:X/tt.v,why:'That is µmol per second. A unit is µmol per minute.'});
+    return{p:{v:'umol',X:X,tm:tm},passage:`<p>Under optimal conditions, an enzyme sample converts ${gv(X)} µmol of substrate to product in ${tt.v} ${tt.u==='s'?'seconds':(tt.v===1?'minute':'minutes')}.</p>`,
+     parts:[{q:'Calculate the number of enzyme units (U) in the sample',unit:'U',fmt:dp3(U),ans:U,steps:[
+       tt.u==='s'?`Time in minutes: ${tt.v} s ÷ 60 = ${n4(tm)} min`:`Time = ${tt.v} min`,`U = µmol ÷ min = ${gv(X)} µmol ÷ ${n4(tm)} min = ${n4(U)} U`],mistakes:mist}]};
+  }
+  const X=r.step(10,900,10),tm=r.pick([1,2,3,5,10]),U=X/1000/tm;
+  return{p:{v:'nmol',X:X,tm:tm},passage:`<p>Under optimal conditions, an enzyme sample converts ${gv(X)} nmol of substrate to product in ${tm} minute${tm===1?'':'s'}.</p>`,
+   parts:[{q:'Calculate the number of enzyme units (U) in the sample',unit:'U',fmt:dp3(U),ans:U,steps:[`${gv(X)} nmol = ${gv(clean(X/1000))} µmol`,`U = ${gv(clean(X/1000))} µmol ÷ ${tm} min = ${n4(U)} U`],
+    mistakes:[{v:X/tm,why:'A unit is 1 µmol/min. Convert nmol to µmol (÷ 1000).'},{v:X/tm/1e6,why:'1 µmol = 1000 nmol, so divide nmol by 1000 (not 10⁶).'}]}]};
+}});
+
+def({id:'disp',mod:'M5',name:'Volume of enzyme to add (dispensing units)',src:'L11: Enzyme Standardization (examples)',gen(r){
+  const U=r.pick([0.1,0.2,0.25,0.5,1,2,5,10]),s=r.u()<0.6?{v:r.pick([5,10,20,50,100,200,500,1000]),u:'U/mL'}:{v:r.pick([1,2,5,10,20]),u:'U/µL'};
+  if(U===0.25&&s.v===10&&s.u==='U/mL')return null;
+  const perUL=s.u==='U/mL'?s.v/1000:s.v,V=U/perUL;if(V<0.5||V>500)return null;
+  return{p:{U:U,s:s.v,su:s.u},passage:`<p>A protocol calls for ${gv(U)} U of an enzyme. The enzyme is supplied at ${gv(s.v)} ${s.u}.</p>`,
+   parts:[{q:'Calculate the volume of enzyme to add',unit:'µL',fmt:dp3(V),ans:V,steps:[
+     s.u==='U/mL'?`Volume = units needed ÷ activity = ${gv(U)} U ÷ ${gv(s.v)} U/mL = ${n4(U/s.v)} mL`:`Volume = units needed ÷ activity = ${gv(U)} U ÷ ${gv(s.v)} U/µL = ${n4(V)} µL`,
+     s.u==='U/mL'?`In µL: ${n4(U/s.v)} mL × 1000 = ${n4(V)} µL`:''].filter(Boolean),
+    mistakes:[{v:V/1000,why:'That is the volume in mL. The question asks for µL.'},{v:V*1000,why:'Your answer is 1000 times too large. Check the mL/µL conversion.'},{v:(s.u==='U/mL'?s.v/U:s.v/U),why:'The ratio is upside down: volume = units needed ÷ (units per volume).'}]}]};
+}});
+
+def({id:'act',mod:'M5',name:'Activity, total activity and specific activity',src:'L11-L12: Measuring Enzyme Activity & Specific Activity',gen(r){
+  const V=r.step(1,50,0.5),a=r.step(0.5,50,0.5),pr=r.step(0.1,20,0.1),tot=a*V,SA=a/pr;
+  if(r.u()<0.55)return{p:{v:'basic',V:V,a:a,pr:pr},passage:`<p>You have ${gv(V)} mL of an enzyme extract with an activity of ${gv(a)} U/mL and a protein concentration of ${gv(pr)} mg/mL.</p>`,
+   parts:[{q:'Calculate the total activity',unit:'U',fmt:dp3(tot),ans:tot,steps:[`Total activity = activity × volume = ${gv(a)} U/mL × ${gv(V)} mL = ${n4(tot)} U`],
+     mistakes:[{v:a/V,why:'Total activity = activity × volume (U/mL × mL = U).'}]},
+    {q:'Calculate the specific activity',unit:'U/mg',fmt:dp3(SA),ans:SA,steps:[`Specific activity = activity ÷ protein concentration = ${gv(a)} U/mL ÷ ${gv(pr)} mg/mL = ${n4(SA)} U/mg`,`(Same as total U ÷ total mg = ${n4(tot)} U ÷ ${n4(pr*V)} mg.)`],
+     mistakes:[{v:pr/a,why:'Specific activity is units per mg of protein: U/mL ÷ mg/mL.'},{v:tot/pr,why:'Divide U/mL by mg/mL (or total U by total mg); do not mix totals with concentrations.'}]}]};
+  const tr=r.pick([{t:'Half of the water is removed (without losing any protein)',F:2},{t:'Three quarters of the water is removed (without losing any protein)',F:4},{t:'The extract is diluted with an equal volume of buffer',F:0.5},{t:'The extract is diluted 1 in 5 with buffer',F:0.2}]);
+  const a2=a*tr.F,V2=V/tr.F;
+  return{p:{v:'conc',V:V,a:a,pr:pr,F:tr.F},passage:`<p>You have ${gv(V)} mL of an enzyme extract with an activity of ${gv(a)} U/mL and a protein concentration of ${gv(pr)} mg/mL. ${tr.t}.</p>`,
+   parts:[{q:'Calculate the new activity',unit:'U/mL',fmt:dp3(a2),ans:a2,steps:[`The volume changes from ${gv(V)} mL to ${n4(V2)} mL with the same amount of enzyme, so the concentration changes by a factor of ${gv(tr.F)}`,`New activity = ${gv(a)} × ${gv(tr.F)} = ${n4(a2)} U/mL`],
+     mistakes:[{v:a,why:'Activity is a concentration (U/mL); it changes when the volume changes.'},{v:a/tr.F,why:tr.F>1?'Removing water concentrates the enzyme, so activity goes up.':'Diluting lowers the activity.'}]},
+    {q:'Calculate the new total activity',unit:'U',fmt:dp3(tot),ans:tot,steps:[`Total activity = ${n4(a2)} U/mL × ${n4(V2)} mL = ${n4(tot)} U, unchanged: no enzyme was added or lost.`],
+     mistakes:[{v:tot*tr.F,why:'No enzyme was added or lost, so the total activity does not change.'},{v:tot/tr.F,why:'No enzyme was added or lost, so the total activity does not change.'}]},
+    {q:'Calculate the new specific activity',unit:'U/mg',fmt:dp3(SA),ans:SA,steps:[`Enzyme and total protein change concentration by the same factor, so U/mg is unchanged: ${n4(a2)} ÷ ${n4(pr*tr.F)} = ${n4(SA)} U/mg`,'Specific activity only rises when other proteins are removed (purification), not when water is removed or added.'],
+     mistakes:[{v:SA*tr.F,why:'Removing or adding water changes enzyme and protein equally; specific activity stays the same.'},{v:SA/tr.F,why:'Removing or adding water changes enzyme and protein equally; specific activity stays the same.'}]}]};
+}});
+
+def({id:'assay',mod:'M5',name:'Enzyme assay: ΔA → activity → specific activity',src:'L4: Beer-Lambert Law; L11: Enzyme Standardization; Sample Midterm Fact Check 1',gen(r){
+  const sc=r.pick([{e:'lactate dehydrogenase (LDH)',sub:'NADH',dir:-1,eps:6220,wl:340,what:'NADH absorbs at 340 nm and is used up as pyruvate is converted to lactate'},
+    {e:'alkaline phosphatase',sub:'p-nitrophenol (pNP)',dir:1,eps:18200,wl:405,what:'the product, p-nitrophenol (pNP), is yellow and absorbs at 405 nm'},
+    {e:'alcohol dehydrogenase',sub:'NADH',dir:1,eps:6220,wl:340,what:'NADH is produced from NAD<sup>+</sup> as ethanol is oxidized, and NADH absorbs at 340 nm'}]);
+  const A1=sc.dir<0?r.step(0.700,1.100,0.001):r.step(0,0.050,0.001),dA=sc.dir<0?r.step(0.030,0.300,0.001):(sc.eps>10000?r.step(0.100,0.900,0.001):r.step(0.050,0.500,0.001));
+  const A2=clean(A1+sc.dir*dA),t=r.pick([1,2,3,5]),Vr=r.pick([1,2,3]),Ve=r.pick([10,20,25,50,100]),pr=r.pick([0.010,0.020,0.050,0.10,0.20,0.50,1.0,2.0]);
+  if(Ve/1000>Vr/5)return null;
+  if(sc.dir>0&&sc.eps===18000&&dA===0.36&&t===2&&Vr===3&&Ve===20)return null;
+  const dc=dA/sc.eps*1e6,act=dc*Vr/(t*Ve),SA=act/pr;if(dc<1)return null;
+  const rate=dc/t,umolmin=rate*Vr/1000;
+  return{p:{dA:dA,eps:sc.eps,t:t,Vr:Vr,Ve:Ve,pr:pr},passage:`<p>A student measures ${sc.e} activity; ${sc.what} (ε = ${gv(sc.eps)} L/mol·cm). They add ${Ve} µL of enzyme preparation to a 1 cm cuvette containing buffer and substrate, for a total reaction volume of ${fx(Vr,2)} mL. Over the first ${fx(t,2)} minutes, A<sub>${sc.wl}</sub> changes steadily from ${fx(A1,3)} to ${fx(A2,3)}. One unit (U) of enzyme converts 1 µmol of substrate per minute. The enzyme preparation contains ${gv(pr)} mg of protein per mL.</p>`,
+   parts:[{q:`Calculate how much the ${sc.sub} concentration in the cuvette changed over the ${fx(t,2)} minutes`,unit:'µM',fmt:DP(1),ans:dc,steps:[
+      `ΔA = |${fx(A2,3)} − ${fx(A1,3)}| = ${fx(dA,3)}`,`Δc = ΔA ÷ (εl) = ${fx(dA,3)} ÷ (${gv(sc.eps)} L/mol·cm × 1 cm) = ${n4(dc/1e6)} mol/L = ${n4(dc)} µM`],
+     mistakes:[{v:dc/1e6,why:'That is in mol/L. Multiply by 10⁶ for µM.'},{v:dc/1000,why:'That is in mM. Multiply mM by 1000 for µM.'},{v:A2/sc.eps*1e6,why:'Use the change in absorbance (ΔA), not the final reading.'}]},
+    {q:'Calculate the activity of the enzyme preparation',unit:'U/mL',fmt:dp3(act),ans:act,steps:[
+      `Rate in the cuvette: ${n4(dc)} µM ÷ ${fx(t,2)} min = ${n4(rate)} µmol/L/min`,
+      `In the ${fx(Vr,2)} mL (${gv(clean(Vr/1000))} L) reaction: ${n4(rate)} µmol/L/min × ${gv(clean(Vr/1000))} L = ${n4(umolmin)} µmol/min = ${n4(umolmin)} U`,
+      `That came from ${Ve} µL (${gv(clean(Ve/1000))} mL) of enzyme: activity = ${n4(umolmin)} U ÷ ${gv(clean(Ve/1000))} mL = ${n4(act)} U/mL`],
+     mistakes:[{v:umolmin,why:'That is the units in the cuvette. Divide by the volume of enzyme added to get U/mL of the preparation.'},
+      {v:rate,why:'That is the rate in µM/min. Convert to µmol/min using the reaction volume, then divide by the enzyme volume.'},
+      {v:act*t,why:'Divide by the time: units are per minute.'},{v:act/1000,why:'Convert the enzyme volume from µL to mL before dividing.'},{v:rate/(Ve/1000),why:'You left out the reaction volume. µM/min × reaction volume (L) gives µmol/min.'}]},
+    {q:'Calculate the specific activity of the enzyme preparation',unit:'U/mg',fmt:dp3(SA),ans:SA,steps:[`Specific activity = activity ÷ protein concentration = ${n4(act)} U/mL ÷ ${gv(pr)} mg/mL = ${n4(SA)} U/mg`],
+     mistakes:[{v:act*pr,why:'Divide by the protein concentration; specific activity is U per mg.'},{v:umolmin/pr,why:'Use the activity of the preparation (U/mL), not the units in the cuvette.'}]}]};
+}});
+
+def({id:'assaylab',mod:'M5',name:'Lab 5: converting Vmax (ΔA/min) to activity',src:'Lab 5: General Data Handling B.1-B.3',gen(r){
+  const vA=r.step(0.050,0.500,0.001),Vr=r.pick([1.0,2.0]),Ve=r.pick([50,100]),eu=r.pick([0.25,0.33,0.50,1.0,2.0]);
+  const dc=vA/18.2,act=dc*Vr/(Ve/1000),SA=act/(eu/1000);
+  return{p:{vA:vA,Vr:Vr,Ve:Ve,eu:eu},passage:`<p>From a Lineweaver-Burk plot, V<sub>max</sub> = ${fx(vA,3)} ΔA/min. Under Lab 5 conditions, p-nitrophenylate has an absorptivity of 18.2 mL µmol<sup>−1</sup> cm<sup>−1</sup> at 405 nm (1 cm cuvette). The reaction volume is ${fx(Vr,1)} mL and contains ${Ve} µL of enzyme. The enzyme solution contains ${gv(eu)} µg/mL of alkaline phosphatase.</p>`,
+   parts:[{q:'Calculate the activity of the enzyme solution (µmol of product per minute per mL of enzyme, i.e., U/mL)',unit:'U/mL',fmt:dp3(act),ans:act,steps:[
+     `Δc/min = (ΔA/min) ÷ (εl) = ${fx(vA,3)} ÷ (18.2 mL µmol<sup>−1</sup> cm<sup>−1</sup> × 1 cm) = ${n4(dc)} µmol min<sup>−1</sup> per mL of reaction`,
+     `Per minute in the whole reaction: ${n4(dc)} × ${fx(Vr,1)} mL = ${n4(dc*Vr)} µmol/min`,`Per mL of enzyme: ${n4(dc*Vr)} ÷ ${gv(clean(Ve/1000))} mL = ${n4(act)} U/mL`],
+    mistakes:[{v:dc*Vr,why:'Divide by the volume of enzyme added (in mL) to get activity per mL of enzyme.'},{v:dc*Vr/Ve,why:'Convert the enzyme volume from µL to mL before dividing.'},{v:dc/(Ve/1000),why:'Multiply by the reaction volume before dividing by the enzyme volume.'}]},
+   {q:'Calculate the specific activity',unit:'U/mg',fmt:dp3(SA),ans:SA,steps:[`Enzyme concentration in mg/mL: ${gv(eu)} µg/mL = ${gv(clean(eu/1000))} mg/mL`,`Specific activity = ${n4(act)} U/mL ÷ ${gv(clean(eu/1000))} mg/mL = ${n4(SA)} U/mg`],
+    mistakes:[{v:act/eu,why:'That is µmol/min per µg (the same number as mmol/min per mg). The question asks for U/mg, where U = µmol/min: convert µg/mL to mg/mL first (× 1000).'}]}]};
+}});
+
+def({id:'tetra',mod:'M5',name:'Multi-subunit enzymes: fraction fully functional',src:'L11: A Tale of Two Enzymes: ALDH1 vs ALDH2',gen(r){
+  const en=r.pick([{n:'ALDH2',k:4,w:'tetramer (4 subunits)'},{n:'ALDH2',k:4,w:'tetramer (4 subunits)'},{n:'The enzyme',k:2,w:'dimer (2 subunits)'},{n:'The enzyme',k:3,w:'trimer (3 subunits)'}]);
+  const ex=r.pick([{t:'equal amounts of normal and mutant subunits',p:1/2,ps:'1/2'},{t:'equal amounts of normal and mutant subunits',p:1/2,ps:'1/2'},{t:'twice as many normal subunits as mutant subunits',p:2/3,ps:'2/3'},{t:'twice as many mutant subunits as normal subunits',p:1/3,ps:'1/3'}]);
+  const pct=Math.pow(ex.p,en.k)*100,mist=[{v:(1-Math.pow(ex.p,en.k))*100,why:'That is the percentage NOT fully functional (at least one mutant subunit). The question asks for the fully functional fraction.'},{v:ex.p*100,why:`That is the fraction of normal subunits. All ${en.k} subunits must be normal: multiply the probability ${en.k} times.`},{v:(1-Math.pow(1-ex.p,en.k))*100,why:'That is the fraction with at least one normal subunit. One mutant subunit makes the whole enzyme non-functional.'}];
+  if(ex.p!==0.5)mist.push({v:Math.pow(0.5,en.k)*100,why:'The two alleles are not expressed equally here; use the actual fraction of normal subunits.'});
+  return{p:{k:en.k,p:ex.p},passage:`<p>${en.n} is a ${en.w}. A person is heterozygous for a dominant mutation: one mutant subunit makes the whole enzyme non-functional. Their cells make ${ex.t}, and subunits assemble at random.</p>`,
+   parts:[{q:'Calculate the percentage of enzyme molecules that are fully functional',unit:'%',fmt:DP(2),ans:pct,steps:[
+     `Probability that one subunit is normal = ${ex.ps}`,`All ${en.k} subunits must be normal: (${ex.ps})<sup>${en.k}</sup> = ${n4(pct/100)}`,`As a percentage: ${n4(pct)}%`],mistakes:mist}]};
+}});
+
+/* ---------- Module 6: purification & chromatography ---------- */
+def({id:'purif',mod:'M6',name:'Purification table: yield and fold purification',src:'L12: Purification Tracking (Module 6)',gen(r){
+  const V1=r.step(100,500,10),a1=r.step(2.0,20.0,0.1),p1=r.step(5.0,30.0,0.1),yt=r.step(0.20,0.90,0.01),ft=r.step(2,60,0.5),V2=r.step(5,50,1);
+  const a2=Number((yt*a1*V1/V2).toPrecision(3)),p2=Number((a2/(ft*a1/p1)).toPrecision(3));if(p2<0.02||p2>20)return null;
+  const T1=a1*V1,T2=a2*V2,S1=a1/p1,S2=a2/p2,Y=T2/T1*100,F=S2/S1;if(Y>=100||F<=1)return null;
+  const step=r.pick(['ammonium sulfate precipitation','ion exchange chromatography','size exclusion chromatography','affinity chromatography']);
+  return{p:{V1:V1,a1:a1,p1:p1,V2:V2,a2:a2,p2:p2},passage:`<p>An enzyme is purified from a crude extract.</p><table><thead><tr><th>Step</th><th>Volume (mL)</th><th>Activity (U/mL)</th><th>Protein (mg/mL)</th></tr></thead><tbody><tr><td>Crude extract</td><td>${gv(V1)}</td><td>${gv(a1)}</td><td>${gv(p1)}</td></tr><tr><td>After ${step}</td><td>${gv(V2)}</td><td>${gv(a2)}</td><td>${gv(p2)}</td></tr></tbody></table>`,
+   parts:[{q:`Calculate the yield after ${step}`,unit:'%',fmt:DP(1),ans:Y,steps:[
+     `Total activity before = ${gv(a1)} U/mL × ${gv(V1)} mL = ${n4(T1)} U`,`Total activity after = ${gv(a2)} U/mL × ${gv(V2)} mL = ${n4(T2)} U`,
+     `Yield = total after ÷ total before × 100 = ${n4(T2)} ÷ ${n4(T1)} × 100 = ${n4(Y)}%`],
+    mistakes:[{v:a2/a1*100,why:'Yield compares total activity (U), not activity (U/mL). Multiply each by its volume first.'},{v:S2/S1*100,why:'That compares specific activities, which measures purity, not yield.'},{v:T1/T2*100,why:'The ratio is upside down: yield = after ÷ before.'}]},
+   {q:'Calculate the fold purification (purity)',unit:'',fmt:DP(1),ans:F,steps:[
+     `Specific activity before = ${gv(a1)} U/mL ÷ ${gv(p1)} mg/mL = ${n4(S1)} U/mg`,`Specific activity after = ${gv(a2)} U/mL ÷ ${gv(p2)} mg/mL = ${n4(S2)} U/mg`,
+     `Purification = SA after ÷ SA before = ${n4(S2)} ÷ ${n4(S1)} = ${n4(F)}-fold`,'Specific activity goes up as other proteins are removed; total activity (yield) goes down as some enzyme is lost.'],
+    mistakes:[{v:S1/S2,why:'The ratio is upside down: purity = SA after ÷ SA before.'},{v:a2/a1,why:'Use specific activity (U/mg), not activity (U/mL). Concentrating a sample raises U/mL without purifying it.'},{v:T2/T1,why:'That is the yield (as a fraction), not the purification.'}]}]};
+}});
+
+function colText(D,h){return `A size exclusion column has a diameter of ${fx(D,1)} cm and is packed with beads to a height of ${fx(h,1)} cm.`;}
+def({id:'kav',mod:'M6',name:'Size exclusion: column volume and Kav',src:'Module 6: Size Exclusion Chromatography; Lab 6 Data Handling',gen(r){
+  const v=r.pick(['lab','lab','given']);
+  if(v==='given'){
+    const Vt=r.step(10,60,1),Vo=clean(Number((Vt*r.step(0.30,0.45,0.01)).toFixed(1))),Kt=r.step(0.10,0.90,0.01),Ve=clean(Number((Vo+Kt*(Vt-Vo)).toFixed(1))),K=(Ve-Vo)/(Vt-Vo);
+    if(!(Ve>Vo&&Ve<Vt))return null;
+    return{p:{v:v,Vt:Vt,Vo:Vo,Ve:Ve},passage:`<p>For a size exclusion column, V<sub>t</sub> = ${gv(Vt)} mL and V<sub>o</sub> = ${fx(Vo,1)} mL. A protein elutes at V<sub>e</sub> = ${fx(Ve,1)} mL.</p>`,
+     parts:[{q:'Calculate the partition coefficient K<sub>av</sub>',unit:'',fmt:DP(2),tolAbs:0.01,ans:K,steps:[
+       `K<sub>av</sub> = (V<sub>e</sub> − V<sub>o</sub>) ÷ (V<sub>t</sub> − V<sub>o</sub>) = (${fx(Ve,1)} − ${fx(Vo,1)}) ÷ (${gv(Vt)} − ${fx(Vo,1)}) = ${n4(Ve-Vo)} ÷ ${n4(Vt-Vo)} = ${n4(K)}`,
+       'K<sub>av</sub> = 0 means fully excluded from the beads (very large); K<sub>av</sub> = 1 means the whole bead volume is accessible (very small).'],
+      mistakes:[{v:Ve/Vt,why:'Subtract Vo from both Ve and Vt: Kav = (Ve − Vo) ÷ (Vt − Vo).'},{v:(Ve-Vo)/Vt,why:'Subtract Vo from Vt in the denominator too.'},{v:(Vt-Vo)/(Ve-Vo),why:'The ratio is upside down; Kav is between 0 and 1.'}]}]};
+  }
+  const D=r.pick([1.0,1.5,2.0,2.5]),h=r.step(10.0,30.0,0.5),f=r.pick([1.0,2.0,2.5,3.0]),Vt=Math.PI*Math.pow(D/2,2)*h,Vo=0.37*Vt,Kt=r.step(0.15,0.85,0.01);
+  const n=Math.round((Vo+Kt*(Vt-Vo))/f);if(n<2||n>40)return null;
+  const Ve=n*f,K=(Ve-Vo)/(Vt-Vo);if(K<0.08||K>0.92)return null;
+  return{p:{v:'lab',D:D,h:h,f:f,n:n},passage:`<p>${colText(D,h)} As in Lab 6, estimate V<sub>t</sub> as the volume of the packed column and take V<sub>o</sub> ≈ 0.37 × V<sub>t</sub>. Fractions of ${fx(f,1)} mL are collected, and the protein of interest peaks in fraction ${n}, so V<sub>e</sub> = ${n} × ${fx(f,1)} mL.</p>`,
+   parts:[{q:'Calculate the total column volume V<sub>t</sub>',unit:'mL',fmt:DP(1),ans:Vt,steps:[
+     `Radius = diameter ÷ 2 = ${gv(clean(D/2))} cm`,`V<sub>t</sub> = πr<sup>2</sup>h = π × (${gv(clean(D/2))} cm)<sup>2</sup> × ${fx(h,1)} cm = ${n4(Vt)} cm<sup>3</sup> = ${n4(Vt)} mL`],
+    mistakes:[{v:Math.PI*D*D*h,why:'Use the radius (diameter ÷ 2) in πr²h.'},{v:Math.PI*(D/2)*h,why:'Square the radius: Vt = πr²h.'}]},
+   {q:'Calculate K<sub>av</sub> for the protein',unit:'',fmt:DP(2),tolAbs:0.01,ans:K,steps:[
+     `V<sub>o</sub> = 0.37 × ${n4(Vt)} mL = ${n4(Vo)} mL`,`V<sub>e</sub> = ${n} × ${fx(f,1)} mL = ${gv(Ve)} mL`,
+     `K<sub>av</sub> = (V<sub>e</sub> − V<sub>o</sub>) ÷ (V<sub>t</sub> − V<sub>o</sub>) = (${gv(Ve)} − ${n4(Vo)}) ÷ (${n4(Vt)} − ${n4(Vo)}) = ${n4(K)}`],
+    mistakes:[{v:Ve/Vt,why:'Subtract Vo from both Ve and Vt: Kav = (Ve − Vo) ÷ (Vt − Vo).'},{v:(Ve-Vo)/Vt,why:'Subtract Vo from Vt in the denominator too.'},{v:(Ve-0.37*Math.PI*D*D*h)/(Math.PI*D*D*h*0.63),why:'Use the radius (diameter ÷ 2) when calculating Vt.'}]}]};
+}});
+
+def({id:'kavfrac',mod:'M6',name:'Size exclusion: which fraction will the protein be in?',src:'Module 6: Partition Coefficient; Lab 6 (Ve = fraction number × fraction volume)',gen(r){
+  const D=r.pick([1.0,1.5,2.0]),h=r.step(10.0,30.0,0.5),vr=r.pick([{t:'Take V<sub>o</sub> ≈ 0.37 × V<sub>t</sub> (as in Lab 6).',fo:0.37},{t:'The beads take up 80% of the packed column volume, so V<sub>o</sub> (the liquid outside the beads) is 20% of V<sub>t</sub>.',fo:0.20},{t:'The beads take up 65% of the packed column volume, so V<sub>o</sub> (the liquid outside the beads) is 35% of V<sub>t</sub>.',fo:0.35}]);
+  const K=r.step(0.20,0.80,0.05),f=r.pick([0.5,1.0,2.0]),Vt=Math.PI*Math.pow(D/2,2)*h,Vo=vr.fo*Vt,Ve=Vo+K*(Vt-Vo),q=Ve/f,fr=q-Math.floor(q);
+  if(fr<0.05||fr>0.95)return null;
+  const N=Math.ceil(q);
+  return{p:{D:D,h:h,fo:vr.fo,K:K,f:f},passage:`<p>${colText(D,h)} ${vr.t} You want to isolate a protein with K<sub>av</sub> = ${fx(K,2)}. You collect ${fx(f,1)} mL fractions: fraction 1 is the first ${fx(f,1)} mL to come off the column, fraction 2 the next ${fx(f,1)} mL, and so on.</p>`,
+   parts:[{q:'Calculate the elution volume V<sub>e</sub> of the protein',unit:'mL',fmt:DP(2),ans:Ve,steps:[
+     `V<sub>t</sub> = πr<sup>2</sup>h = π × (${gv(clean(D/2))} cm)<sup>2</sup> × ${fx(h,1)} cm = ${n4(Vt)} mL`,`V<sub>o</sub> = ${gv(vr.fo)} × ${n4(Vt)} = ${n4(Vo)} mL`,
+     `Rearrange K<sub>av</sub> = (V<sub>e</sub> − V<sub>o</sub>) ÷ (V<sub>t</sub> − V<sub>o</sub>): V<sub>e</sub> = V<sub>o</sub> + K<sub>av</sub>(V<sub>t</sub> − V<sub>o</sub>)`,
+     `V<sub>e</sub> = ${n4(Vo)} + ${fx(K,2)} × (${n4(Vt)} − ${n4(Vo)}) = ${n4(Ve)} mL`],
+    mistakes:[{v:K*Vt,why:'Kav is measured from Vo: Ve = Vo + Kav(Vt − Vo), not Kav × Vt.'},{v:Math.PI*D*D*h*(vr.fo+K*(1-vr.fo)),why:'Use the radius (diameter ÷ 2) when calculating Vt.'},{v:(1-vr.fo)*Vt+K*(Vt-(1-vr.fo)*Vt),why:'Vo is the liquid outside the beads, not the volume the beads take up.'}]},
+   {q:'Which fraction should contain the protein? Give the fraction number',unit:'',fmt:INT,ans:N,steps:[
+     `${n4(Ve)} mL ÷ ${fx(f,1)} mL per fraction = ${n4(q)}`,`Fraction ${N} collects from ${gv(clean((N-1)*f))} to ${gv(clean(N*f))} mL, which includes ${n4(Ve)} mL, so the protein is in fraction ${N}.`],
+    mistakes:[{v:N-1,why:`Fraction ${N-1} ends at ${gv(clean((N-1)*f))} mL, before the protein elutes. Round up.`},{v:N+1,why:`Fraction ${N+1} starts at ${gv(clean(N*f))} mL, after the protein elutes.`}]}]};
+}});
+
+def({id:'myo',mod:'M6',name:'Myoglobin: amount, relative purity and recovery (Lab 6)',src:'Lab 6: General Data Handling (Total Myoglobin, Relative Purity, % Recovery)',gen(r){
+  const Af=r.step(0.100,0.800,0.001),Vf=2.0,cf=Af/0.37,mf=cf*Vf,pt=r.step(0.15,0.90,0.01),pc=clean(Number((cf/pt).toFixed(2))),pur=mf/(pc*Vf)*100;
+  if(pur>=100)return null;
+  const DFe=r.pick([5,10,20]),Ae=r.step(0.150,0.900,0.001),Vx=r.pick([0.5,1.0,2.0]),me=Ae*DFe/0.37*Vx,rec=mf/me*100;
+  if(rec<5||rec>90)return null;
+  return{p:{Af:Af,pc:pc,DFe:DFe,Ae:Ae,Vx:Vx},passage:`<p>Beef extract is purified by gel filtration. A sample of the extract, diluted 1 in ${DFe}, has A<sub>582</sub> = ${fx(Ae,3)}. ${fx(Vx,1)} mL of undiluted extract is loaded on the column and 2.0 mL fractions are collected. The fraction with the most myoglobin has A<sub>582</sub> = ${fx(Af,3)}, and a Biuret standard curve gives its total protein as ${fx(pc,2)} mg/mL. Oxymyoglobin has an absorptivity of 0.37 mL mg<sup>−1</sup> cm<sup>−1</sup> at 582 nm (1 cm cuvette).</p>`,
+   parts:[{q:'Calculate the total mass of myoglobin in this fraction',unit:'mg',fmt:dp3(mf),ans:mf,steps:[
+     `c = A ÷ (εl) = ${fx(Af,3)} ÷ (0.37 mL mg<sup>−1</sup> cm<sup>−1</sup> × 1 cm) = ${n4(cf)} mg/mL`,`Total = ${n4(cf)} mg/mL × 2.0 mL = ${n4(mf)} mg`],
+    mistakes:[{v:cf,why:'That is the concentration (mg/mL). Multiply by the 2.0 mL fraction volume.'},{v:Af*0.37*Vf,why:'Divide the absorbance by ε (c = A ÷ εl); do not multiply.'}]},
+   {q:'Calculate the relative purity of myoglobin in this fraction',unit:'%',fmt:DP(1),ans:pur,steps:[
+     `Total protein in the fraction = ${fx(pc,2)} mg/mL × 2.0 mL = ${n4(pc*Vf)} mg`,`Relative purity = mg myoglobin ÷ mg total protein × 100 = ${n4(mf)} ÷ ${n4(pc*Vf)} × 100 = ${n4(pur)}%`],
+    mistakes:[{v:pc*Vf/mf*100,why:'The ratio is upside down: purity = myoglobin ÷ total protein.'}]},
+   {q:'Calculate the % recovery of myoglobin in this fraction',unit:'%',fmt:DP(1),ans:rec,steps:[
+     `Extract myoglobin concentration = ${fx(Ae,3)} ÷ 0.37 × ${DFe} (dilution) = ${n4(Ae/0.37*DFe)} mg/mL`,`Myoglobin loaded = ${n4(Ae/0.37*DFe)} mg/mL × ${fx(Vx,1)} mL = ${n4(me)} mg`,
+     `% recovery = myoglobin after ÷ myoglobin before × 100 = ${n4(mf)} ÷ ${n4(me)} × 100 = ${n4(rec)}%`,'Recovery above 100% would mean an error.'],
+    mistakes:[{v:rec*DFe,why:'Include the dilution factor for the extract reading.'},{v:mf/(Ae/0.37*DFe)*100,why:'Multiply the extract concentration by the volume loaded to get the total myoglobin before purification.'}]}]};
+}});
+
+/* ---------- Module 7: gels ---------- */
+def({id:'rf',mod:'M7',name:'SDS-PAGE: Rf and molecular weight',src:'Module 7: Protein Sizing for Gel Analysis; Lab 7',gen(r){
+  const df=r.pick([50,60,80]),Rf=r.step(0.10,0.90,0.01),db=clean(Number((Rf*df).toFixed(1))),m=r.step(-2.20,-1.50,0.01),b=r.step(2.10,2.40,0.01),lg=m*Rf+b,MW=Math.pow(10,lg);
+  if(MW<8||MW>250)return null;
+  return{p:{df:df,db:db,m:m,b:b},passage:`<p>On an SDS-PAGE gel, the dye front has moved ${df} mm from the bottom of the well. An unknown protein band has moved ${fx(db,1)} mm. A standard curve from the ladder on the same gel gives log(MW) = ${gv(m)} × R<sub>f</sub> + ${fx(b,2)}, with MW in kDa.</p>`,
+   parts:[{q:'Calculate the R<sub>f</sub> of the unknown band',unit:'',fmt:DP(2),tolAbs:0.005,ans:Rf,steps:[`R<sub>f</sub> = band distance ÷ dye-front distance = ${fx(db,1)} mm ÷ ${df} mm = ${fx(Rf,2)}`],
+     mistakes:[{v:df/db,why:'The ratio is upside down: Rf = band distance ÷ dye-front distance (between 0 and 1).'}]},
+    {q:'Calculate the molecular weight of the unknown protein',unit:'kDa',fmt:dp3(MW),ans:MW,steps:[
+     `log(MW) = ${gv(m)} × ${fx(Rf,2)} + ${fx(b,2)} = ${n4(lg)}`,`MW = 10<sup>${n4(lg)}</sup> = ${n4(MW)} kDa`],
+     mistakes:[{v:lg,why:'That is log(MW). Take the antilog: MW = 10^(value).'},{v:Math.exp(lg),why:'The curve uses log base 10, so MW = 10^(value), not e^(value).'}]}]};
+}});
+
+/* ---------- Module 9: DNA ---------- */
+def({id:'dnasize',mod:'M9',name:'DNA fragment size from an agarose gel standard curve',src:'Lab 9: Measuring DNA Fragment Size (exponential trendline)',gen(r){
+  const a=r.step(12.0,40.0,0.1),b=r.step(-0.085,-0.040,0.001),d=r.step(10.0,70.0,0.5),S=a*Math.exp(b*d);
+  if(S<0.3||S>12)return null;
+  return{p:{a:a,b:b,d:d},passage:`<p>In Lab 9, a 1 kb DNA ladder is plotted as fragment size (kb, log scale) against distance migrated (mm), and the exponential trendline is y = ${fx(a,1)}e<sup>${gv(b)}x</sup>. A fragment from your digest migrated ${fx(d,1)} mm.</p>`,
+   parts:[{q:'Calculate the size of the fragment',unit:'kb',fmt:dp3(S),ans:S,steps:[`y = ${fx(a,1)} × e<sup>(${gv(b)} × ${fx(d,1)})</sup> = ${fx(a,1)} × e<sup>${n4(b*d)}</sup> = ${fx(a,1)} × ${n4(Math.exp(b*d))} = ${n4(S)} kb`,
+     `(${n4(S*1000)} bp. Larger fragments migrate less; check the size against the ladder bands on either side.)`],
+    mistakes:[{v:a*Math.pow(10,b*d),why:'Excel’s exponential trendline uses e (the e^x key), not 10^x.'},{v:a*Math.exp(-b*d),why:'Keep the negative sign in the exponent; size decreases with distance.'},{v:S*1000,why:'That is in bp. The question asks for kb.'}]}]};
+}});
+
+const ENZ=[['HaeIII','GGCC'],['AluI','AGCT'],['MspI','CCGG'],['Sau3AI','GATC'],['TaqI','TCGA'],['EcoRI','GAATTC'],['BamHI','GGATCC'],['HindIII','AAGCTT'],['KpnI','GGTACC'],['PstI','CTGCAG'],['SmaI','CCCGGG'],['XhoI','CTCGAG'],['NotI','GCGGCCGC'],['AscI','GGCGCGCC'],['PacI','TTAATTAA']];
+const GEN=[{n:'the plasmid pUC19 (2,686 bp)',L:2686},{n:'the plasmid pBR322 (4,361 bp)',L:4361},{n:'bacteriophage λ DNA (48,502 bp)',L:48502},{n:'the E. coli K-12 genome (4,641,652 bp)',L:4641652},{n:'a human haploid genome (about 3.1 × 10<sup>9</sup> bp)',L:3.1e9}];
+def({id:'cut',mod:'M9',name:'How often a restriction site occurs (4ᴺ)',src:'Module 9: Restriction Enzymes: Molecular Scissors (4ᴺ)',gen(r){
+  const e=r.pick(ENZ),N=e[1].length,sp=Math.pow(4,N);
+  if(r.u()<0.5)return{p:{v:'spacing',N:N},passage:`<p>${e[0]} recognizes the ${N}-bp sequence <span class="seq">${e[1]}</span>. Assume a random sequence in which A, T, G and C are equally common.</p>`,
+   parts:[{q:'Calculate the average distance between cut sites',unit:'bp',fmt:INT,ans:sp,steps:[`Each position matches with probability 1/4, so a specific ${N}-bp site occurs on average once every 4<sup>${N}</sup> bp`,`4<sup>${N}</sup> = ${gv(sp)} bp`],
+    mistakes:[{v:Math.pow(2,N),why:'There are 4 possible bases at each position, so use 4ᴺ, not 2ᴺ.'},{v:4*N,why:'Raise 4 to the power N; do not multiply.'},{v:Math.pow(N,4),why:'It is 4 to the power N, not N to the power 4.'}]}]};
+  const g=r.pick(GEN),x=g.L/sp;
+  return{p:{v:'count',N:N,L:g.L},passage:`<p>${e[0]} recognizes the ${N}-bp sequence <span class="seq">${e[1]}</span>. Assume a random sequence in which A, T, G and C are equally common.</p>`,
+   parts:[{q:`Calculate the expected number of ${e[0]} sites in ${g.n}`,unit:'sites',fmt:SF3,ans:x,steps:[`Average spacing = 4<sup>${N}</sup> = ${gv(sp)} bp`,`Expected sites = ${gv(g.L)} bp ÷ ${gv(sp)} bp = ${n4(x)}`,
+     'This is an estimate for random sequence. Real DNA is not random, so actual numbers differ (λ DNA, for example, has 5 EcoRI sites rather than the ~12 predicted).'],
+    mistakes:[{v:g.L/Math.pow(2,N),why:'There are 4 possible bases at each position, so use 4ᴺ, not 2ᴺ.'},{v:g.L/(4*N),why:'Raise 4 to the power N; do not multiply.'}]}]};
+}});
+
+def({id:'digest',mod:'M9',name:'Setting up a restriction digest',src:'Module 9: Generic Digest Reaction (10x buffer is 1/10 of the volume; water makes up the rest)',gen(r){
+  const Vt=r.pick([20,25,30,40,50]),conc=r.step(0.10,1.00,0.05),want=r.pick([0.5,1.0,2.0]),Vd=want/conc;if(Vd<0.5||Vd>Vt/2)return null;
+  const ng=r.u()<0.4,nE=r.pick([1,2]),opts=[[1,1],[2,2],[5,5],[10,10],[20,20],[1,2],[5,10],[10,20],[2,1],[10,5],[20,10]],en=[];
+  const names=nE===1?[r.pick(['EcoRI','HindIII','BamHI','PstI'])]:['BamHI','KpnI'];
+  for(let i=0;i<nE;i++){const o=r.pick(opts);en.push({n:names[i],U:o[0],s:o[1],V:o[0]/o[1]});}
+  const buf=Vt/10,Ve=en.reduce((a,x)=>a+x.V,0),W=Vt-Vd-buf-Ve;if(W<0.5||Ve>0.1*Vt)return null;
+  const ctext=ng?`${gv(clean(conc*1000))} ng/µL`:`${fx(conc,2)} µg/µL`;
+  return{p:{Vt:Vt,conc:conc,want:want,en:en.map(x=>[x.U,x.s])},passage:`<p>You are setting up a ${Vt} µL ${nE===1?'':'double '}digest with ${gv(want)} µg of plasmid DNA (your DNA is ${ctext}), 10x buffer (used at 1x), ${en.map(x=>`${x.U} U of ${x.n} (supplied at ${x.s} U/µL)`).join(' and ')}, and water.</p>`,
+   parts:[{q:'Calculate the volume of DNA to add',unit:'µL',fmt:DP(1),ans:Vd,steps:[ng?`DNA concentration: ${gv(clean(conc*1000))} ng/µL = ${fx(conc,2)} µg/µL`:`DNA concentration = ${fx(conc,2)} µg/µL`,`Volume = ${gv(want)} µg ÷ ${fx(conc,2)} µg/µL = ${n4(Vd)} µL`],
+     mistakes:[{v:conc/want,why:'The ratio is upside down: volume = mass needed ÷ concentration.'},{v:want*conc,why:'Divide the mass needed by the concentration.'},{v:want/(conc*1000),why:'1 µg = 1000 ng: convert so the mass and concentration use the same units.'}]},
+    {q:'Calculate the volume of water to add',unit:'µL',fmt:DP(1),ans:W,steps:[`10x buffer is 1/10 of the final volume: ${Vt} ÷ 10 = ${gv(buf)} µL`,
+      `Enzyme: `+en.map(x=>`${x.U} U ÷ ${x.s} U/µL = ${gv(x.V)} µL of ${x.n}`).join('; '),
+      `Water = ${Vt} − ${n4(Vd)} (DNA) − ${gv(buf)} (buffer) − ${gv(Ve)} (enzyme) = ${n4(W)} µL`,'Add water, buffer and DNA first; enzyme always goes in last.'],
+     mistakes:[{v:W+buf,why:'Subtract the 10x buffer too (1/10 of the final volume).'},{v:W+Ve,why:'Subtract the enzyme volume too.'},{v:Vt-Vd-10-Ve,why:`10x buffer is 1/10 of the final volume (${gv(buf)} µL), not 10 µL.`}]}]};
+}});
+
+def({id:'salt',mod:'M9',name:'Adjusting salt for a second enzyme',src:'Module 9: Generic Digest Reaction; double digests with different salt needs',gen(r){
+  const Vt=r.pick([20,25,30,40,50]),C1=r.pick([0,25,50]),C2=r.pick([100,150]),st=r.pick([{v:1000,t:'1 M'},{v:5000,t:'5 M'},{v:500,t:'500 mM'}]),Vs=(C2-C1)*Vt/st.v;
+  const Vd=r.step(1,8,0.5),buf=Vt/10,W=Vt-Vd-buf-2-Vs;if(W<0.5||Vs<0.2)return null;
+  return{p:{Vt:Vt,C1:C1,C2:C2,st:st.v,Vd:Vd},passage:`<p>You are setting up a ${Vt} µL double digest: ${gv(Vd)} µL of DNA, ${gv(buf)} µL of 10x buffer, 1 µL of each of two enzymes, a NaCl solution, and water. ${C1>0?`With the buffer alone, the reaction would contain ${C1} mM NaCl`:'The buffer contains no NaCl'}, but the second enzyme needs ${C2} mM NaCl. You will add ${st.t} NaCl in place of some of the water, so the final volume stays ${Vt} µL.</p>`,
+   parts:[{q:`Calculate the volume of ${st.t} NaCl to add`,unit:'µL',fmt:dp3(Vs),ans:Vs,steps:[C1>0?`The NaCl solution only has to supply the extra ${C2} − ${C1} = ${C2-C1} mM`:`The NaCl solution must supply all ${C2} mM`,`C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub>: V = (${C2-C1} mM × ${Vt} µL) ÷ ${gv(st.v)} mM = ${n4(Vs)} µL`],
+     mistakes:[{v:C2*Vt/st.v,why:`The buffer already provides ${C1} mM. Add only enough for the extra ${C2-C1} mM.`},{v:Vs*1000,why:'Put the stock and target concentrations in the same units (M or mM).'},{v:Vs/1000,why:'Put the stock and target concentrations in the same units (M or mM).'}]},
+    {q:'Calculate the volume of water to add',unit:'µL',fmt:DP(2),ans:W,steps:[`Water = ${Vt} − ${gv(Vd)} (DNA) − ${gv(buf)} (buffer) − 2 (enzymes) − ${n4(Vs)} (NaCl) = ${n4(W)} µL`],
+     mistakes:[{v:W+Vs,why:'The NaCl solution replaces some of the water: subtract it too.'},{v:W+buf,why:'Subtract the 10x buffer too.'}]}]};
+}});
+
+const PLAS=[{n:'pUC19 (2,686 bp)',bp:2686},{n:'a 3,000 bp plasmid',bp:3000},{n:'a 4,000 bp plasmid',bp:4000},{n:'a 4,500 bp plasmid',bp:4500},{n:'a 5,400 bp plasmid',bp:5400},{n:'a 6,000 bp plasmid',bp:6000}];
+def({id:'transform',mod:'M9',name:'Transformation efficiency (ppm)',src:'Lab 8: Transformation of E. coli (efficiency per million plasmids); Lab 9 assignment',gen(r){
+  const pl=r.pick(PLAS),cc=r.pick([{v:5,u:'µg/mL'},{v:1,u:'ng/µL'},{v:2,u:'ng/µL'},{v:10,u:'ng/µL'},{v:20,u:'ng/µL'}]),Vd=r.pick([1,2,5]),Vtot=450+Vd,Vp=r.pick([20,100]),col=r.int(25,300);
+  const g=cc.v*Vd*1e-9,MW=pl.bp/1000*607558,mol=g/MW,mols=mol*6.02e23,plated=mols*Vp/Vtot,eff=col/plated*1e6;
+  return{p:{bp:pl.bp,c:cc.v,Vd:Vd,Vp:Vp,col:col},passage:`<p>${Vd} µL of ${pl.n} at ${cc.v} ${cc.u} is added to 50 µL of competent E. coli. After heat shock, 400 µL of broth is added (total ${Vtot} µL), and ${Vp} µL is spread on a selective plate, which grows ${col} colonies. A 1000 bp DNA fragment has an average molar mass of 607,558 g/mol; Avogadro's number is 6.02 × 10<sup>23</sup>.</p>`,
+   parts:[{q:'Calculate the number of plasmid molecules added to the cells',unit:'molecules',fmt:SCI2,ans:mols,steps:[
+     `Mass of DNA: ${cc.v} ${cc.u} × ${Vd} µL = ${gv(clean(cc.v*Vd))} ng = ${n4(g)} g${cc.u==='µg/mL'?' (1 µg/mL = 1 ng/µL)':''}`,
+     `Molar mass of the plasmid: ${gv(pl.bp)} bp ÷ 1000 × 607,558 g/mol = ${n4(MW)} g/mol`,
+     `Moles = ${n4(g)} g ÷ ${n4(MW)} g/mol = ${n4(mol)} mol`,`Molecules = ${n4(mol)} mol × 6.02 × 10<sup>23</sup> = ${n4(mols)}`],
+    mistakes:[{v:mol,why:'That is moles. Multiply by Avogadro’s number to get molecules.'},{v:g/(pl.bp*650)*6.02e23,why:'Use the molar mass given in the question (607,558 g/mol per 1000 bp).'},{v:mols*1000,why:'Off by a factor of 1000: check the mass conversion to grams (1 pg = 10⁻¹² g; 1 ng = 10⁻⁹ g) and that the length is in kb, with 607,558 g/mol per 1000 bp.'},{v:mols/1000,why:'Off by a factor of 1000: check the mass conversion to grams (1 pg = 10⁻¹² g; 1 ng = 10⁻⁹ g) and that the length is in kb, with 607,558 g/mol per 1000 bp.'}]},
+   {q:'Calculate the transformation efficiency, in transformants per million plasmid molecules plated (ppm)',unit:'ppm',fmt:SF3,ans:eff,steps:[
+     `Plasmids on the plate: ${n4(mols)} × (${Vp} µL ÷ ${Vtot} µL) = ${n4(plated)}`,`Each colony came from one plasmid entering one cell: ${col} ÷ ${n4(plated)} = ${n4(col/plated)}`,
+     `Per million: ${n4(col/plated)} × 10<sup>6</sup> = ${n4(eff)} ppm`],
+    mistakes:[{v:col/mols*1e6,why:`Only ${Vp} µL of the ${Vtot} µL was plated. Use the plasmids on the plate.`},{v:col/plated*100,why:'That is a percentage. ppm means per million: multiply by 10⁶.'}]}]};
+}});
+
+/* ---------- Module 10: PCR ---------- */
+def({id:'pcr',mod:'M10',name:'PCR copy number: (2ⁿ − 2n)x',src:'Module 10: Drawing Out a Cycle of PCR (# of copies = (2ⁿ − 2n)x)',gen(r){
+  if(r.u()<0.5){
+    const x=r.int(1,20),n=r.int(3,10),c=(Math.pow(2,n)-2*n)*x,mist=[{v:Math.pow(2,n)*x,why:'The formula subtracts 2n: in early cycles some products are longer than the target. Use (2ⁿ − 2n)x.'},{v:2*n*x,why:'Use 2 to the power n (2ⁿ), not 2 × n.'},{v:Math.pow(2,n)*x-2*n,why:'Subtract 2n before multiplying by x: (2ⁿ − 2n) × x.'}];
+    if(x>1)mist.push({v:Math.pow(2,n)-2*n,why:`Multiply by the ${x} starting copies.`});
+    return{p:{v:'small',x:x,n:n},passage:`<p>A PCR starts with ${x} copies of double-stranded template DNA and runs for ${n} cycles. Assume every cycle works perfectly.</p>`,
+     parts:[{q:'Calculate the number of copies of the target sequence (the product that runs exactly from one primer to the other)',unit:'copies',fmt:INT,ans:c,steps:[`copy# = (2<sup>n</sup> − 2n)x, where n = cycles and x = starting copies`,`(2<sup>${n}</sup> − 2 × ${n}) × ${x} = (${Math.pow(2,n)} − ${2*n}) × ${x} = ${gv(c)}`,
+       'The −2n accounts for the longer products made from the original strands in each cycle; after many cycles it becomes negligible.'],mistakes:mist}]};
+  }
+  const m=r.pick([1,1.5,2,2.5,3,5,8]),k=r.int(1,5),x=clean(m*Math.pow(10,k)),n=r.int(20,35),c=(Math.pow(2,n)-2*n)*x;
+  return{p:{v:'large',x:x,n:n},passage:`<p>A PCR starts with ${gv(x)} copies of double-stranded template DNA and runs for ${n} cycles. Assume every cycle works perfectly.</p>`,
+   parts:[{q:'Calculate the number of copies of the target sequence',unit:'copies',fmt:SCI2,ans:c,steps:[`copy# = (2<sup>n</sup> − 2n)x = (2<sup>${n}</sup> − ${2*n}) × ${gv(x)}`,`= (${gv(Math.pow(2,n))} − ${2*n}) × ${gv(x)} = ${n4(c)}`,
+     'At this many cycles the −2n hardly matters. In a real reaction, amplification plateaus as primers and dNTPs run out and the enzyme becomes limiting.'],
+    mistakes:[{v:Math.pow(2,n),why:`Multiply by the ${gv(x)} starting copies.`},{v:2*n*x,why:'Use 2 to the power n (2ⁿ), not 2 × n.'}]}]};
+}});
+
+def({id:'pcrmass',mod:'M10',name:'PCR: starting copies from template mass',src:'Module 10: PCR example (1 pg of a 5 kb plasmid ≈ 200,000 copies); Lab 8 (molar mass of DNA)',gen(r){
+  const pg=r.pick([0.5,1,2,5,10]),kb=r.pick([2.5,3,4,5,6,8,10]),n=r.int(20,35),MW=kb*607558,x=pg*1e-12/MW*6.02e23,c=(Math.pow(2,n)-2*n)*x;
+  return{p:{pg:pg,kb:kb,n:n},passage:`<p>A PCR uses ${gv(pg)} pg of ${art(kb)} ${gv(kb)} kb plasmid as the template and runs for ${n} cycles. Assume every cycle works perfectly. A 1000 bp DNA fragment has an average molar mass of 607,558 g/mol; Avogadro's number is 6.02 × 10<sup>23</sup>.</p>`,
+   parts:[{q:'Calculate the number of plasmid copies at the start',unit:'copies',fmt:SCI2,ans:x,steps:[`Molar mass = ${gv(kb)} kb × 607,558 g/mol per kb = ${n4(MW)} g/mol`,`Mass = ${gv(pg)} pg = ${gv(pg)} × 10<sup>−12</sup> g`,
+     `Copies = (${gv(pg)} × 10<sup>−12</sup> g ÷ ${n4(MW)} g/mol) × 6.02 × 10<sup>23</sup> = ${n4(x)}`],
+    mistakes:[{v:x*1000,why:'Off by a factor of 1000: check the mass conversion to grams (1 pg = 10⁻¹² g; 1 ng = 10⁻⁹ g) and that the length is in kb, with 607,558 g/mol per 1000 bp.'},{v:x/1000,why:'Off by a factor of 1000: check the mass conversion to grams (1 pg = 10⁻¹² g; 1 ng = 10⁻⁹ g) and that the length is in kb, with 607,558 g/mol per 1000 bp.'},{v:pg*1e-12/(kb*1000*650)*6.02e23,why:'Use the molar mass given in the question (607,558 g/mol per 1000 bp).'}]},
+   {q:`Calculate the number of copies of the target sequence (the region amplified between the primers) after ${n} cycles`,unit:'copies',fmt:SCI2,ans:c,steps:[`copy# = (2<sup>${n}</sup> − 2 × ${n}) × ${n4(x)} = ${n4(c)}`],
+    mistakes:[{v:2*n*x,why:'Use 2 to the power n (2ⁿ), not 2 × n.'},{v:Math.pow(2,n)-2*n,why:'Multiply by the number of starting copies (x).'}]}]};
+}});
+
+function primer(r){
+  for(let tries=0;tries<200;tries++){
+    const L=r.int(18,24),gc=r.int(Math.ceil(0.4*L),Math.floor(0.6*L)),bases=[];let g=r.int(0,gc),a=r.int(0,L-gc);
+    for(let i=0;i<g;i++)bases.push('G');for(let i=0;i<gc-g;i++)bases.push('C');for(let i=0;i<a;i++)bases.push('A');for(let i=0;i<L-gc-a;i++)bases.push('T');
+    for(let i=bases.length-1;i>0;i--){const j=Math.floor(r.u()*(i+1));const t=bases[i];bases[i]=bases[j];bases[j]=t;}
+    const s=bases.join('');if(/(A{5,}|T{5,}|G{5,}|C{5,})/.test(s))continue;
+    if(Math.min(g,gc-g,a,L-gc-a)<2)continue;
+    return s;
+  }
+  return null;
+}
+function tmOf(s){const at=(s.match(/[AT]/g)||[]).length,gc=(s.match(/[GC]/g)||[]).length;return{at:at,gc:gc,tm:2*at+4*gc,A:(s.match(/A/g)||[]).length,T:(s.match(/T/g)||[]).length,G:(s.match(/G/g)||[]).length,C:(s.match(/C/g)||[]).length};}
+def({id:'tm',mod:'M10',name:'Primer Tm and extension time',src:'Module 10: Tm & Annealing Temperature; Cycle Temps and Times; Lab 10',gen(r){
+  const f=primer(r),rv=primer(r);if(!f||!rv)return null;
+  const a=tmOf(f),b=tmOf(rv),P=r.step(200,4000,50),ext=P/1000;
+  const pm=(s,o,lab)=>({q:`Calculate the T<sub>m</sub> of the ${lab} primer`,unit:'°C',fmt:INT,ans:o.tm,steps:[
+    `Count the bases in ${s}: A = ${o.A}, T = ${o.T}, G = ${o.G}, C = ${o.C} (${s.length} nt)`,`T<sub>m</sub> = 2 °C × (A+T) + 4 °C × (G+C) = 2 × ${o.at} + 4 × ${o.gc} = ${2*o.at} + ${4*o.gc} = ${o.tm} °C`],
+    mistakes:[{v:4*o.at+2*o.gc,why:'G·C pairs (3 hydrogen bonds) count 4 °C each; A·T pairs count 2 °C each. You swapped them.'},{v:2*s.length,why:'Only A and T count 2 °C; G and C count 4 °C each.'},{v:4*s.length,why:'Only G and C count 4 °C; A and T count 2 °C each.'}]});
+  const diff=Math.abs(a.tm-b.tm);
+  const pc=pm(rv,b,'reverse');pc.steps.push(`The two T<sub>m</sub> values differ by ${diff} °C (${diff<=2?'within':'more than'} the 2 °C design rule). Annealing is first tested about 5 °C below T<sub>m</sub> (the Lab 10 manual says 3–5 °C below).`);
+  return{p:{f:f,rv:rv,P:P},passage:`<p>A primer pair amplifies ${art(P)} ${gv(P)} bp product.</p><p>Forward primer: 5′-<span class="seq">${f}</span>-3′<br>Reverse primer: 5′-<span class="seq">${rv}</span>-3′</p>`,
+   parts:[pm(f,a,'forward'),pc,{q:'Calculate the extension time per cycle, using 1 minute per kb of product',unit:'min',fmt:DP(2),ans:ext,steps:[`${gv(P)} bp = ${gv(clean(P/1000))} kb, so extension = ${gv(clean(P/1000))} min (${n4(ext*60)} s) per cycle at 72 °C`],
+     mistakes:[{v:ext*60,why:'That is in seconds. The question asks for minutes.'},{v:P/100,why:'1 kb = 1000 bp, so divide bp by 1000.'}]}]};
+}});
+
+function makeQuestion(id,seed){
+  const t=BY[id];if(!t)return null;
+  const r=Rng(seed>>>0);let q=null;
+  for(let i=0;i<500&&!q;i++){q=t.gen(r);if(q&&!q.parts.every(finalizePart))q=null;}
+  if(!q)return null;
+  q.id=id;q.seed=seed;q.type=t;
+  q.parts.forEach((p,i)=>{p.label=q.parts.length>1?String.fromCharCode(97+i):'';});
+  return q;
+}
+
+/* ================= user interface ================= */
+function initUI(){
+  const $=id=>document.getElementById(id);
+  if(!$('topicList'))return;
+  const LS='bmsc240calc.topics.v1';
+  let current=null,lastType=null,stats={tries:0,ok:0},first={};
+
+  /* topics */
+  let html='';
+  Object.keys(MODS).forEach(mk=>{
+    const ts=T.filter(t=>t.mod===mk);if(!ts.length)return;
+    html+=`<fieldset class="mod"><legend><label><input type="checkbox" class="modbox" data-mod="${mk}"><span><b>${MODS[mk].name}</b> <span class="modtitle">${MODS[mk].title}</span></span></label></legend><ul>`;
+    ts.forEach(t=>{html+=`<li><label><input type="checkbox" class="typebox" data-mod="${mk}" value="${t.id}"><span>${t.name}</span></label></li>`;});
+    html+='</ul></fieldset>';
+  });
+  $('topicList').innerHTML=html;
+  if(window.matchMedia&&window.matchMedia('(max-width:820px)').matches)$('topicBox').open=false;
+  const typeBoxes=()=>Array.from(document.querySelectorAll('.typebox'));
+  function selected(){return typeBoxes().filter(b=>b.checked).map(b=>b.value);}
+  function syncMods(){
+    document.querySelectorAll('.modbox').forEach(mb=>{const bs=typeBoxes().filter(b=>b.dataset.mod===mb.dataset.mod),n=bs.filter(b=>b.checked).length;mb.checked=n===bs.length;mb.indeterminate=n>0&&n<bs.length;});
+    const s=selected().length;$('topicCount').textContent=`${s} of ${T.length} calculation types selected`;$('topicBox').querySelector('summary h2').textContent=`Topics (${s} of ${T.length})`;
+    try{localStorage.setItem(LS,JSON.stringify(selected()));}catch(e){}
+  }
+  function preset(name){typeBoxes().forEach(b=>{b.checked=name==='all'||(name==='midterm'&&MIDTERM_MODS.indexOf(b.dataset.mod)>=0);});syncMods();}
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(LS)||'null');}catch(e){}
+  if(Array.isArray(saved)&&saved.length){typeBoxes().forEach(b=>{b.checked=saved.indexOf(b.value)>=0;});syncMods();}else preset('midterm');
+  document.querySelectorAll('.modbox').forEach(mb=>mb.addEventListener('change',()=>{typeBoxes().filter(b=>b.dataset.mod===mb.dataset.mod).forEach(b=>{b.checked=mb.checked;});syncMods();}));
+  typeBoxes().forEach(b=>b.addEventListener('change',syncMods));
+  document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>preset(b.dataset.preset)));
+
+  /* scrap: text and sketch */
+  const canvas=$('sketch'),ctx=canvas.getContext('2d');let strokes=[],cur=null,mode='pen';
+  function sizeCanvas(){const rc=canvas.getBoundingClientRect();if(!rc.width)return;const d=window.devicePixelRatio||1;canvas.width=Math.round(rc.width*d);canvas.height=Math.round(rc.height*d);ctx.setTransform(d,0,0,d,0,0);redraw();}
+  function drawStroke(s,from){ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=s.m==='erase'?18:2.2;ctx.globalCompositeOperation=s.m==='erase'?'destination-out':'source-over';ctx.strokeStyle='#1d2433';
+    ctx.beginPath();const p=s.pts,i0=Math.max(0,from||0);ctx.moveTo(p[i0][0],p[i0][1]);if(p.length===1)ctx.lineTo(p[0][0]+0.1,p[0][1]+0.1);for(let i=i0+1;i<p.length;i++)ctx.lineTo(p[i][0],p[i][1]);ctx.stroke();ctx.globalCompositeOperation='source-over';}
+  function redraw(){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.restore();strokes.forEach(s=>drawStroke(s,0));}
+  function pos(e){const rc=canvas.getBoundingClientRect();return[e.clientX-rc.left,e.clientY-rc.top];}
+  canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);cur={m:mode,pts:[pos(e)]};strokes.push(cur);drawStroke(cur,0);e.preventDefault();});
+  canvas.addEventListener('pointermove',e=>{if(!cur)return;cur.pts.push(pos(e));drawStroke(cur,cur.pts.length-2);});
+  ['pointerup','pointercancel'].forEach(t=>canvas.addEventListener(t,()=>{cur=null;}));
+  window.addEventListener('resize',sizeCanvas);
+  function setMode(m){mode=m;$('penBtn').setAttribute('aria-pressed',String(m==='pen'));$('eraseBtn').setAttribute('aria-pressed',String(m==='erase'));}
+  $('penBtn').addEventListener('click',()=>setMode('pen'));$('eraseBtn').addEventListener('click',()=>setMode('erase'));
+  $('undoBtn').addEventListener('click',()=>{strokes.pop();redraw();});$('clearBtn').addEventListener('click',()=>{strokes=[];redraw();});
+  function tab(which){const draw=which==='draw';$('tabType').setAttribute('aria-selected',String(!draw));$('tabDraw').setAttribute('aria-selected',String(draw));$('scrapText').hidden=draw;$('drawWrap').hidden=!draw;if(draw)sizeCanvas();}
+  $('tabType').addEventListener('click',()=>tab('type'));$('tabDraw').addEventListener('click',()=>tab('draw'));
+  function clearScrap(){$('scrapText').value='';strokes=[];redraw();}
+
+  /* questions */
+  function seed(){const a=new Uint32Array(1);(window.crypto||window.msCrypto).getRandomValues(a);return 100000+(a[0]%900000);}
+  function score(){$('score').textContent=stats.tries?`First-try correct this session: ${stats.ok} of ${stats.tries} answer${stats.tries===1?'':'s'}.`:'';}
+  function show(q){
+    current=q;first={};lastType=q.id;clearScrap();$('msg').textContent='';
+    const t=q.type,m=MODS[t.mod],code=q.id+'-'+q.seed;
+    let h=`<header class="qhead"><div><p class="qmeta">${m.name}: ${m.title}</p><h2>${t.name}</h2></div><p class="qcode">Question code <code>${code}</code></p></header><div class="passage">${q.passage}</div>`;
+    q.parts.forEach((p,i)=>{
+      h+=`<section class="part"><p class="prompt">${p.label?`<b>(${p.label})</b> `:''}${promptHtml(p)}</p>
+<div class="ansrow"><label class="sr" for="ans${i}">Answer${p.label?' ('+p.label+')':''}</label><input id="ans${i}" class="ans" data-i="${i}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"><span class="unit">${p.unit||''}</span><button type="button" class="check" data-i="${i}">Check</button><button type="button" class="linkish showsol" data-i="${i}" aria-expanded="false" aria-controls="sol${i}">Show worked solution</button></div>
+<p class="fb" id="fb${i}" aria-live="polite"></p>
+<div class="sol" id="sol${i}" hidden><h3>Worked solution${p.label?' ('+p.label+')':''}</h3><ol class="steps">${p.steps.map(s=>`<li>${s}</li>`).join('')}<li class="final">Answer: <b>${withUnit(fmtAns(p.ans,p.fmt),p.unit)}</b></li></ol></div></section>`;
+    });
+    h+=`<footer class="qfoot"><p>Source: ${t.src}</p><button type="button" class="primary" id="nextBtn">Next question</button></footer>`;
+    const card=$('qcard');card.innerHTML=h;card.hidden=false;$('empty').hidden=true;
+    card.querySelectorAll('.check').forEach(b=>b.addEventListener('click',()=>check(+b.dataset.i)));
+    card.querySelectorAll('.ans').forEach(inp=>inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check(+inp.dataset.i);}}));
+    card.querySelectorAll('.showsol').forEach(b=>b.addEventListener('click',()=>toggleSol(+b.dataset.i)));
+    $('nextBtn').addEventListener('click',generate);
+    try{history.replaceState(null,'','#'+code);}catch(e){}
+    $('codeIn').value=code;
+    card.scrollIntoView({block:'start',behavior:'smooth'});
+    const a0=$('ans0');if(a0)a0.focus({preventScroll:true});
+    score();
+  }
+  function toggleSol(i,force){
+    const s=$('sol'+i),b=document.querySelector(`.showsol[data-i="${i}"]`),open=force!==undefined?force:s.hidden;
+    if(open&&!(i in first)){first[i]=false;stats.tries++;score();}
+    s.hidden=!open;b.textContent=open?'Hide worked solution':'Show worked solution';b.setAttribute('aria-expanded',String(open));
+  }
+  function check(i){
+    const p=current.parts[i],fb=$('fb'+i),raw=$('ans'+i).value,x=parseAnswer(raw);
+    if(x===null){fb.className='fb warn';fb.textContent='Enter a single number, for example 2.37, 4.70e4 or 4.70 x 10^4.';return;}
+    const g=grade(p,x);
+    if(!(i in first)){first[i]=g.k==='ok';stats.tries++;if(g.k==='ok')stats.ok++;score();}
+    if(g.k==='ok'){fb.className='fb ok';fb.innerHTML=`Correct. The key is ${withUnit(fmtAns(p.ans,p.fmt),p.unit)}. Compare your method with the worked solution below.`;toggleSol(i,true);}
+    else if(g.k==='mistake'){fb.className='fb bad';fb.textContent='Not correct. Your answer matches a common error: '+g.why;}
+    else if(g.k==='close'){fb.className='fb warn';fb.textContent='Close, but not within rounding of the key. Keep extra digits until the final step, then round as the question asks.';}
+    else{fb.className='fb bad';fb.textContent='Not correct. Check your set-up and units, then try again or open the worked solution.';}
+  }
+  function generate(){
+    const s=selected();if(!s.length){$('msg').textContent='Select at least one topic first.';return;}
+    let id=s[Math.floor(Math.random()*s.length)];
+    if(s.length>1&&id===lastType)id=s.filter(x=>x!==lastType)[Math.floor(Math.random()*(s.length-1))];
+    const q=makeQuestion(id,seed());if(q)show(q);else $('msg').textContent='Could not build a question. Please try again.';
+  }
+  function loadCode(code){
+    const m=String(code||'').trim().match(/^#?([a-z0-9_]+)-(\d{1,9})$/i);
+    if(!m||!BY[m[1]]){$('msg').textContent='That question code was not recognised. Codes look like hh_dry-482913.';return false;}
+    const q=makeQuestion(m[1],parseInt(m[2],10));if(!q){$('msg').textContent='Could not rebuild that question.';return false;}
+    show(q);return true;
+  }
+  $('genBtn').addEventListener('click',generate);
+  $('codeForm').addEventListener('submit',e=>{e.preventDefault();loadCode($('codeIn').value);});
+  if(location.hash&&location.hash.length>1)loadCode(location.hash);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initUI);else initUI();
+
+window.BMSC240={T:T,BY:BY,MODS:MODS,makeQuestion:makeQuestion,parseAnswer:parseAnswer,grade:grade,tolOf:tolOf,mistTol:mistTol,fmtAns:fmtAns,promptHtml:promptHtml};
+})();
+</script>
+</body>
+</html>

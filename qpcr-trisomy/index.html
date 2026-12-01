@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<!-- Parts adapted from Forever AI Components, Copyright (c) 2026 Mr.I, MIT licence (see SOURCES.md) -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="required-ids" content="sampleSwitch noiseDial repDial effDial ffDial curves ctTable dct ratio verdict bloodPanel seed themeBtn">
+<title>qPCR counts chromosomes: trisomy 21 by ΔCt</title>
+<script type="application/json" id="demo-meta">{"title":"qPCR counts chromosomes: trisomy 21 by ΔCt","course":"BMSC 240 L24","summary":"Two qPCR targets from one DNA sample, a chromosome 21 sequence and a reference. Trisomy 21 is 3 copies against 2, a 1.5-fold ratio, so the chr21 curve crosses the threshold only 0.58 cycles earlier (ΔCt = -log2 1.5), not a whole cycle. Replicate scatter and the number of wells decide whether that small shift can be called; the verdict names a sample only when its ΔCt falls inside exactly one ±3 SE window. In maternal blood the fetal fraction shrinks the excess to 1 + f/2 (1.05 at 10%), far below a few wells, which is why screening (NIPT) counts sequencing reads and rapid diagnosis uses QF-PCR. The two-target ΔCt method is a simplified teaching version."}</script>
+<style>
+:root{--bg:#0B1B33;--panel:#13284A;--line:#2C4A78;--fg:#F2F5FA;--muted:#B3C0D4;--blue:#5DA8FF;--grey:#B8C2D2;--green:#4CD28A;--orange:#FFA04D;--red:#FF6B6B;color-scheme:dark}
+:root[data-theme="light"]{--bg:#EEF2F8;--panel:#FFFFFF;--line:#B9C5D8;--fg:#0B1B33;--muted:#3D4B63;--blue:#1F5FB0;--grey:#5B6678;--green:#17703D;--orange:#9A4A00;--red:#B3261E;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--fg)}
+body{font:18px/1.3 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;display:grid;grid-template-rows:46px 76px minmax(0,1fr) 178px 26px;height:100vh;padding:0 10px}
+button{font:inherit;font-size:18px;color:var(--fg);background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:4px 12px;cursor:pointer;min-height:36px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{display:flex;align-items:center;gap:12px;min-width:0}
+.top h1{font-size:22px;margin:0;font-weight:700;margin-right:auto;white-space:nowrap}
+.hint{font-size:16px;color:var(--muted);white-space:nowrap}
+.dials{display:grid;grid-template-columns:420px repeat(4,minmax(0,1fr));gap:8px;padding:4px 0;min-height:0}
+.dials>*{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 10px;margin:0;display:grid;align-content:center;gap:4px;min-width:0}
+.sample legend{font-size:16px;color:var(--muted);padding:0 4px}
+.seg{display:flex;gap:6px;flex-wrap:nowrap}
+.seg label{flex:1 1 0;display:flex;align-items:center;justify-content:center;white-space:nowrap;border:2px solid var(--line);border-radius:8px;padding:3px 4px;cursor:pointer;font-size:18px;position:relative}
+.seg label:has(input:checked){background:var(--blue);border-color:var(--blue);color:#06101F;font-weight:700}
+.seg label:has(input:focus-visible){outline:3px solid var(--fg);outline-offset:2px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.dhead{display:flex;justify-content:space-between;align-items:baseline;gap:6px;white-space:nowrap}
+.dial label{font-weight:700}
+.dial output{color:var(--blue);font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:0;accent-color:var(--blue)}
+.main{display:grid;grid-template-columns:720px minmax(0,1fr);gap:8px;min-height:0;padding:6px 0}
+.bottom{display:grid;grid-template-columns:430px 270px minmax(0,1fr);gap:8px;padding:4px 0 0;min-height:0}
+.cell{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:0;min-width:0;overflow:hidden}
+.main .cell,#stepDct{display:grid;grid-template-rows:auto minmax(0,1fr);align-content:stretch}
+#stepDots{grid-template-rows:auto minmax(0,1fr) auto auto}
+.cellhead{font-size:18px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap{font-size:16px;color:var(--muted)}
+.on{outline:3px solid var(--blue);outline-offset:-3px}
+#curves,#dots,#dct{width:100%;height:100%;display:block;min-height:0}
+svg text{font:18px "Segoe UI",system-ui,Arial,sans-serif;fill:var(--fg)}
+svg .muted{fill:var(--muted)}
+svg .sm{font-size:16px}
+svg .halo{paint-order:stroke;stroke:var(--panel);stroke-width:6px;stroke-linejoin:round}
+.chrw{fill:none;stroke:var(--blue);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.refw{fill:none;stroke:var(--grey);stroke-width:2.4;stroke-dasharray:7 4;stroke-linecap:round;stroke-linejoin:round}
+.thr{fill:none;stroke:var(--fg);stroke-width:2;stroke-dasharray:8 6}
+.axis{fill:none;stroke:var(--line);stroke-width:2}
+.grid{fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+.cross{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 3;opacity:0}
+.mk-chr{fill:var(--blue);stroke:var(--panel);stroke-width:2}
+.mk-ref{fill:var(--grey);stroke:var(--panel);stroke-width:2}
+.brk{fill:none;stroke:var(--fg);stroke-width:2}
+.pill-chr{fill:var(--blue)}
+.pill-ref{fill:var(--grey)}
+.dot-chr{fill:var(--blue)}
+.dot-ref{fill:var(--grey)}
+.bar{fill:none;stroke:var(--fg);stroke-width:3}
+.err{fill:none;stroke:var(--fg);stroke-width:2}
+.win{fill:var(--grey);fill-opacity:.22;stroke:var(--grey);stroke-width:1.5}
+.win.hit{fill:var(--green);fill-opacity:.3;stroke:var(--green);stroke-width:2.5}
+.win.multi{fill:var(--orange);fill-opacity:.25;stroke:var(--orange);stroke-width:2.5}
+.exp{stroke:var(--fg);stroke-width:2}
+.obs-line{stroke:var(--blue);stroke-width:2.5;stroke-dasharray:5 4}
+.obs{fill:var(--blue)}
+.obs-err{fill:none;stroke:var(--blue);stroke-width:3}
+#ctTable{width:100%;border-collapse:collapse;text-align:center;font-size:18px}
+#ctTable th,#ctTable td{padding:2px 2px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+#ctTable th:first-child{text-align:left}
+#ctTable tbody tr:first-child th{color:var(--blue)}
+.off{display:none!important}
+.note{margin:2px 0 0;font-size:16px;color:var(--muted)}
+.big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.big-row{font-size:16px;color:var(--muted)}
+.verdict{font-size:24px;font-weight:700;line-height:1.2;margin-top:4px}
+.ok{color:var(--green)}
+.warn{color:var(--orange)}
+.bad{color:var(--red)}
+.frags{display:flex;align-items:center;gap:3px;margin:3px 0}
+.frags .sq{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--grey);opacity:.5}
+.frags .sq.f{background:var(--blue);opacity:1}
+.frags span.lbl{font-size:16px;color:var(--muted);white-space:nowrap;margin-left:6px}
+.bottom p{margin:0}
+#bloodPanel p.ctx{font-size:17px;line-height:1.25;color:var(--fg);margin-top:2px}
+.tag{font-size:14px;font-weight:700;letter-spacing:.04em;color:var(--orange);border:1px solid var(--orange);border-radius:4px;padding:0 4px;vertical-align:2px}
+.foot{font-size:17px;color:var(--muted);line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foot b{color:var(--fg)}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (max-width:760px){
+  html,body{overflow-x:hidden;overflow-y:auto;height:auto}
+  body{display:block;height:auto;padding:0 8px 12px}
+  .top{flex-wrap:wrap;padding:6px 0}
+  .top h1{white-space:normal;font-size:20px;flex:1 1 100%}
+  .hint{display:none}
+  .dials,.main,.bottom{grid-template-columns:minmax(0,1fr);display:grid}
+  .seg{flex-wrap:wrap}
+  .seg label{font-size:16px}
+  #curves{height:250px}
+  #dots{height:190px}
+  #dct{height:120px}
+  #ctTable{font-size:14px}
+  .cell,.dials>*{margin-bottom:6px}
+  .cellhead{white-space:normal}
+  .foot{white-space:normal;line-height:1.3}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>qPCR counts chromosomes: trisomy 21</h1>
+  <span class="hint">Space play · → next step · R reset · F full screen</span>
+  <span>Seed <b id="seed">2611</b></span>
+  <button type="button" id="newRun">New sample</button>
+  <button type="button" id="themeBtn" aria-label="Switch colour theme">Light theme</button>
+</header>
+
+<section class="dials">
+  <fieldset id="sampleSwitch" class="sample">
+    <legend>Sample (chr21 : reference copies per cell)</legend>
+    <div class="seg" role="radiogroup" aria-label="Sample">
+      <label><input type="radio" name="sample" value="normal">Normal 2:2</label>
+      <label><input type="radio" name="sample" value="trisomy" checked>Trisomy 3:2</label>
+      <label title="Shown for contrast"><input type="radio" name="sample" value="monosomy">Monosomy 1:2</label>
+    </div>
+  </fieldset>
+  <div class="dial">
+    <div class="dhead"><label for="noiseDial">Scatter</label><output id="noiseVal" for="noiseDial">0.15 Ct SD</output></div>
+    <input id="noiseDial" type="range" min="0" max="0.5" step="0.01" value="0.15" aria-describedby="noiseVal" title="Replicate scatter: pipetting and well noise">
+  </div>
+  <div class="dial">
+    <div class="dhead"><label for="repDial">Replicates</label><output id="repVal" for="repDial">3 wells</output></div>
+    <input id="repDial" type="range" min="1" max="8" step="1" value="3" aria-describedby="repVal" title="Replicate wells per target">
+  </div>
+  <div class="dial">
+    <div class="dhead"><label for="effDial">Efficiency</label><output id="effVal" for="effDial">100 %</output></div>
+    <input id="effDial" type="range" min="90" max="100" step="1" value="100" aria-describedby="effVal">
+  </div>
+  <div class="dial">
+    <div class="dhead"><label for="ffDial">Fetal fraction</label><output id="ffVal" for="ffDial">10 %</output></div>
+    <input id="ffDial" type="range" min="0" max="30" step="1" value="10" aria-describedby="ffVal" title="Fetal share of cell-free DNA in maternal blood">
+  </div>
+</section>
+
+<main class="main">
+  <section class="cell" id="stepCurves">
+    <div class="cellhead">Zoomed on the threshold · fluorescence read every cycle (SYBR Green or probe)</div>
+    <svg id="curves" viewBox="0 0 740 330" role="img" aria-label="Amplification curves zoomed on the threshold; blue chr21, grey dashed reference">
+      <defs><clipPath id="plotClip"><rect x="56" y="16" width="672" height="276"/></clipPath></defs>
+      <line class="thr" id="thr" x1="56" y1="236" x2="724" y2="236"/>
+      <line class="axis" x1="56" y1="16" x2="56" y2="290"/>
+      <line class="axis" x1="56" y1="290" x2="724" y2="290"/>
+      <g id="xt"></g>
+      <text x="390" y="328" class="muted" text-anchor="middle">cycle</text>
+      <text class="muted sm" x="22" y="160" transform="rotate(-90 22 160)" text-anchor="middle">fluorescence (zoomed)</text>
+      <g id="wells" clip-path="url(#plotClip)"></g>
+      <text x="66" y="36" class="muted sm halo">copies per cell (stylised)</text>
+      <text x="66" y="66" class="halo">chr21</text>
+      <g id="pillsChr"></g>
+      <text x="66" y="98" class="halo">ref</text>
+      <g id="pillsRef"></g>
+      <text x="66" y="140" id="foldTxt" class="halo">3 copies vs 2 = 1.5×, not 2×</text>
+      <text x="66" y="168" class="muted sm halo">STYLISED curve shape; only Ct comes from the model</text>
+      <text x="66" y="228" class="muted sm halo">threshold (Ct = crossing)</text>
+      <line class="cross" id="cross" x1="0" y1="16" x2="0" y2="290"/>
+      <path class="brk" id="brk" d="M0 0"/>
+      <text class="halo" id="dctLbl" x="0" y="192" text-anchor="middle"></text>
+      <circle class="mk-chr" id="mkChr" cx="0" cy="236" r="7"/>
+      <circle class="mk-ref" id="mkRef" cx="0" cy="236" r="7"/>
+      <text class="halo sm" id="readout" x="724" y="276" text-anchor="end"></text>
+    </svg>
+  </section>
+
+  <section class="cell" id="stepDots">
+    <div class="cellhead">Replicate Ct per target (mean ± 1 SE, σ/√n)</div>
+    <svg id="dots" viewBox="0 0 470 210" role="img" aria-label="Replicate Ct dot plots for reference and chr21, with mean and error bars"></svg>
+    <table id="ctTable" aria-label="Replicate Ct values">
+      <thead><tr><th>Well</th><th class="w">1</th><th class="w">2</th><th class="w">3</th><th class="w">4</th><th class="w">5</th><th class="w">6</th><th class="w">7</th><th class="w">8</th></tr></thead>
+      <tbody>
+        <tr><th>chr21</th><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td></tr>
+        <tr><th>ref</th><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<footer class="bottom">
+  <section class="cell" id="stepDct">
+    <div class="cellhead" id="dctHead">ΔCt = Ct chr21 − Ct ref</div>
+    <svg id="dct" viewBox="0 0 430 112" role="img" aria-label="Observed delta Ct against the plus or minus 3 SE window around each expected value"></svg>
+  </section>
+  <section class="cell" id="stepVerdict">
+    <div class="big-row" id="ratioLbl">Copy ratio 2^(−ΔCt)</div>
+    <div><span id="ratio" class="big">1.00</span><span class="big">×</span> <span class="note" id="ratioExp"></span></div>
+    <div id="verdict" class="verdict" role="status">Unclear: add replicates</div>
+    <p class="note">Stylised: both assays equally efficient.</p>
+  </section>
+  <section class="cell" id="bloodPanel" aria-label="Maternal blood and real tests (context)">
+    <p><b>Maternal blood</b> <span class="tag">CONTEXT</span> <b id="ffOut">10 %</b> fetal: chr21 ×<b id="excess">1.05</b>, ΔCt <b id="plasmaDct">−0.07</b></p>
+    <div class="frags" id="frags" aria-label="Fetal share of fragments"></div>
+    <p class="note" id="seComp"></p>
+    <p class="ctx"><b>Real tests:</b> NIPT screening of maternal blood counts millions of sequencing reads; rapid diagnosis uses QF-PCR (STR peak ratios). This two-target ΔCt is a simplified teaching version.</p>
+  </section>
+</footer>
+
+<div class="foot"><b>Call rule</b> (stylised teaching choice): name a sample only if its ΔCt is inside exactly one ±3 SE window (trisomy, normal or monosomy); otherwise “unclear: add replicates”.</div>
+
+<!-- MODEL: pure functions and the self-test. Kept free of DOM access. -->
+<script id="model">
+var CT_REF = 20.0;          // reference Ct (stylised; only differences matter)
+var THR = 0.1;              // threshold, as a fraction of the plateau, inside the exponential phase
+var SAMPLES = { normal: [2, 2], trisomy: [3, 2], monosomy: [1, 2] };
+var X0 = 16.5, X1 = 23.5;   // zoom window, cycles
+
+// Delta Ct = -log(a/b) / log(1+E), E as a fraction (1.0 = 100 %). CLAIMS C3, C4.
+function dCtFor(a, b, E) { return -Math.log(a / b) / Math.log(1 + E); }
+// Copy ratio from Delta Ct: (1+E)^(-dCt). CLAIMS C3.
+function ratioFromDCt(d, E) { return Math.pow(1 + E, -d); }
+// Maternal plasma: chr21 excess for a trisomic fetus at fetal fraction f (fraction, not %). CLAIMS C7.
+function plasmaExcess(f) { return 1 + f / 2; }
+// SE of the mean Delta Ct: sigma * sqrt(2/n). CLAIMS C5.
+function seDCt(sigma, n) { return sigma * Math.sqrt(2 / n); }
+// Wells per target for a shift d to sit 3 SE from 0: n = 2 (3 sigma / d)^2. CLAIMS C9.
+function wellsNeeded(sigma, d) { return 2 * Math.pow(3 * sigma / Math.abs(d), 2); }
+// Expected Delta Ct per sample at efficiency E.
+function expectedDCt(E) { return { trisomy: dCtFor(3, 2, E), normal: 0, monosomy: dCtFor(1, 2, E) }; }
+// Call rule (CLAIMS C10, a teaching choice): name a sample only when the mean Delta Ct is inside
+// exactly one +/-3 SE window around an expected value; otherwise 'unclear'.
+function verdictFor(meanD, se, E) {
+  var ex = expectedDCt(E), k = 3 * se + 1e-9, hits = [], key;
+  for (key in ex) if (Math.abs(meanD - ex[key]) <= k) hits.push(key);
+  return hits.length === 1 ? hits[0] : 'unclear';
+}
+// Stylised curve (CLAIMS C8): a logistic with slope ln(1+E), scaled so F = THR exactly at c = ct.
+// Before the plateau F ~ THR/(1-THR) * (1+E)^(c-ct), i.e. proportional to copies x (1+E)^cycle.
+function fluor(c, ct, E) { return 1 / (1 + (1 - THR) / THR * Math.pow(1 + E, -(c - ct))); }
+// Bisection on the drawn curve: the cycle where F crosses the threshold.
+function crossingCycle(ct, E) {
+  var lo = 0, hi = 60, i, m;
+  for (i = 0; i < 100; i++) { m = (lo + hi) / 2; if (fluor(m, ct, E) < THR) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function gauss(rng) { var u = 1 - rng(), v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function meanOf(a) { var t = 0, k; for (k = 0; k < a.length; k++) t += a[k]; return t / a.length; }
+
+// One seeded run. Reference wells are drawn first, then chr21 wells, so changing the sample keeps the same noise.
+function simulate(s) {
+  var E = s.eff / 100, rng = mulberry32(s.seed), cp = SAMPLES[s.sample], i;
+  var ctRef = CT_REF, ctChr = CT_REF + dCtFor(cp[0], cp[1], E);
+  var ref = [], chr = [];
+  for (i = 0; i < s.n; i++) ref.push(ctRef + s.sigma * gauss(rng));
+  for (i = 0; i < s.n; i++) chr.push(ctChr + s.sigma * gauss(rng));
+  var mC = meanOf(chr), mR = meanOf(ref), dct = mC - mR, se = seDCt(s.sigma, s.n);
+  return { E: E, ctChr: ctChr, ctRef: ctRef, chr: chr, ref: ref, meanChr: mC, meanRef: mR,
+           dct: dct, se: se, ratio: ratioFromDCt(dct, E), verdict: verdictFor(dct, se, E) };
+}
+
+// Self-test against the spec's numeric checks. No animation involved.
+window.DEMOTEST = function () {
+  var checks = [];
+  function add(name, got, want, tol) {
+    var ok = typeof want === 'string' ? got === want : Math.abs(got - want) <= tol;
+    checks.push({ name: name, ok: ok, got: got, want: want });
+  }
+  add('dCtFor(3,2,1.0)', dCtFor(3, 2, 1.0), -0.585, 0.005);
+  add('dCtFor(1,2,1.0)', dCtFor(1, 2, 1.0), 1.0, 0.005);
+  add('dCtFor(2,2,1.0)', dCtFor(2, 2, 1.0), 0, 1e-9);
+  add('ratioFromDCt(-0.585,1.0)', ratioFromDCt(-0.585, 1.0), 1.5, 0.01);
+  add('ratioFromDCt(+1,1.0) monosomy', ratioFromDCt(1, 1.0), 0.5, 0.001);
+  add('dCtFor(3,2,0.9)', dCtFor(3, 2, 0.9), -0.632, 0.005);
+  add('plasmaExcess(0.10)', plasmaExcess(0.10), 1.05, 1e-9);
+  add('dCtFor(1.05,1,1.0)', dCtFor(1.05, 1, 1.0), -0.070, 0.002);
+  add('seDCt(0.15,3)', seDCt(0.15, 3), 0.122, 0.001);
+  add('wellsNeeded(0.15, 0.0704) per target', wellsNeeded(0.15, dCtFor(1.05, 1, 1.0)), 81.7, 0.5);
+  var run = simulate({ sample: 'trisomy', sigma: 0.3, n: 8, eff: 90, seed: 2611 }), worst = 0, j;
+  var all = run.chr.concat(run.ref);
+  for (j = 0; j < all.length; j++) worst = Math.max(worst, Math.abs(crossingCycle(all[j], run.E) - all[j]));
+  add('curves cross threshold at Ct (worst error, 16 wells)', worst, 0, 0.05);
+  add('verdict: trisomy at -0.585, SE 0.122', verdictFor(-0.585, seDCt(0.15, 3), 1.0), 'trisomy', 0);
+  add('verdict: normal at -0.07, SE 0.122', verdictFor(-0.07, seDCt(0.15, 3), 1.0), 'normal', 0);
+  add('verdict: monosomy at +1.0, SE 0.122', verdictFor(1.0, seDCt(0.15, 3), 1.0), 'monosomy', 0);
+  add('verdict: unclear with one well, scatter 0.3', verdictFor(-0.3, seDCt(0.3, 1), 1.0), 'unclear', 0);
+  add('verdict: unclear at -0.30 between windows, SE 0.06', verdictFor(-0.30, 0.06, 1.0), 'unclear', 0);
+  var ok = checks.every(function (c) { return c.ok; });
+  return { ok: ok, checks: checks };
+};
+</script>
+
+<script id="ui">
+(function () {
+  var DEF = { sample: 'trisomy', sigma: 0.15, n: 3, eff: 100, ff: 10, seed: 2611 };
+  var state = {}, sim = null, playC = X1, playing = false, raf = 0, stage = -1;
+  var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var YMAX = 0.5; // zoomed fluorescence range, fraction of plateau
+  var NAMES = { trisomy: 'Trisomy', normal: 'Normal', monosomy: 'Monosomy' };
+  function $(id) { return document.getElementById(id); }
+  function px(c) { return 56 + (c - X0) / (X1 - X0) * 668; }
+  function py(F) { return 290 - F / YMAX * 270; }
+  function signed(x, d) { var r = Math.abs(x).toFixed(d); return (Number(r) === 0 ? '' : (x < 0 ? '−' : '+')) + r; }
+  function clampCt(ct) { return Math.min(22.5, Math.max(17.5, ct)); }
+
+  (function () {
+    var s = '', c;
+    for (c = 17; c <= 23; c++) s += '<text x="' + px(c).toFixed(1) + '" y="312" text-anchor="middle">' + c + '</text>';
+    $('xt').innerHTML = s;
+  })();
+
+  function recompute() { sim = simulate(state); }
+
+  function drawPills() {
+    var cp = SAMPLES[state.sample];
+    function pills(n, y, cls) {
+      var s = '', i;
+      for (i = 0; i < n; i++) s += '<rect class="' + cls + '" x="' + (130 + i * 30) + '" y="' + y + '" width="18" height="30" rx="9"/>';
+      return s;
+    }
+    $('pillsChr').innerHTML = pills(cp[0], 44, 'pill-chr');
+    $('pillsRef').innerHTML = pills(cp[1], 76, 'pill-ref');
+    var r = cp[0] / cp[1];
+    $('foldTxt').textContent = cp[0] + (cp[0] === 1 ? ' copy' : ' copies') + ' vs ' + cp[1] + ' = ' + r.toFixed(r === 1 ? 1 : 1) + '×' + (state.sample === 'trisomy' ? ', not 2×' : '');
+  }
+
+  function drawCurves() {
+    var E = sim.E, out = [], sets = [[sim.chr, 'chrw'], [sim.ref, 'refw']];
+    sets.forEach(function (set) {
+      set[0].forEach(function (ct) {
+        var d = '', c, F;
+        for (c = X0; c <= playC + 1e-9; c += 0.05) {
+          F = Math.min(fluor(c, ct, E), YMAX * 1.05);
+          d += (d ? 'L' : 'M') + px(c).toFixed(1) + ' ' + py(F).toFixed(1);
+        }
+        if (d) out.push('<path class="' + set[1] + '" d="' + d + '"/>');
+      });
+    });
+    $('wells').innerHTML = out.join('');
+    var xc = px(sim.meanChr), xr = px(sim.meanRef);
+    $('mkChr').setAttribute('cx', xc.toFixed(1));
+    $('mkRef').setAttribute('cx', xr.toFixed(1));
+    var x1 = Math.min(xc, xr), x2 = Math.max(xc, xr);
+    $('brk').setAttribute('d', 'M' + x1.toFixed(1) + ' 214 V 200 H ' + x2.toFixed(1) + ' V 214');
+    $('dctLbl').setAttribute('x', Math.max(150, (x1 + x2) / 2).toFixed(1));
+    $('dctLbl').textContent = 'mean ΔCt ' + signed(sim.dct, 2);
+    var shown = playC >= Math.max(sim.meanChr, sim.meanRef);
+    ['mkChr', 'mkRef', 'brk', 'dctLbl'].forEach(function (id) { $(id).style.opacity = shown ? 1 : 0; });
+  }
+
+  function drawDots() {
+    var n = state.n, colSE = state.sigma / Math.sqrt(n);
+    function yCt(ct) { return 12 + (22.5 - ct) * 34; }
+    function column(arr, x, cls, mean, label) {
+      var s = '', i, jx, y = yCt(mean), y1 = yCt(mean + colSE), y2 = yCt(mean - colSE);
+      for (i = 0; i < arr.length; i++) {
+        jx = x + ((i * 37) % 11 - 5) * 2.4;
+        s += '<circle class="' + cls + '" cx="' + jx.toFixed(1) + '" cy="' + yCt(clampCt(arr[i])).toFixed(1) + '" r="6"/>';
+      }
+      s += '<line class="bar" x1="' + (x - 40) + '" x2="' + (x + 40) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>';
+      s += '<line class="err" x1="' + x + '" x2="' + x + '" y1="' + y1.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>';
+      s += '<line class="err" x1="' + (x - 8) + '" x2="' + (x + 8) + '" y1="' + y1.toFixed(1) + '" y2="' + y1.toFixed(1) + '"/>';
+      s += '<line class="err" x1="' + (x - 8) + '" x2="' + (x + 8) + '" y1="' + y2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>';
+      s += '<text class="halo" x="' + (x + 48) + '" y="' + (y + 6).toFixed(1) + '">' + mean.toFixed(2) + '</text>';
+      s += '<text x="' + x + '" y="204" text-anchor="middle">' + label + '</text>';
+      return s;
+    }
+    var s = '<line class="axis" x1="56" y1="12" x2="56" y2="182"/>';
+    [18, 19, 20, 21, 22].forEach(function (ct) {
+      s += '<text class="muted sm" x="48" y="' + (yCt(ct) + 6).toFixed(1) + '" text-anchor="end">' + ct + '</text>';
+      s += '<line class="grid" x1="56" y1="' + yCt(ct).toFixed(1) + '" x2="460" y2="' + yCt(ct).toFixed(1) + '"/>';
+    });
+    s += column(sim.ref, 150, 'dot-ref', sim.meanRef, 'ref');
+    s += column(sim.chr, 320, 'dot-chr', sim.meanChr, 'chr21');
+    s += '<text class="muted sm" x="18" y="97" transform="rotate(-90 18 97)" text-anchor="middle">Ct (cycles)</text>';
+    $('dots').innerHTML = s;
+  }
+
+  function drawTable() {
+    var n = state.n, t = $('ctTable'), rows = t.querySelectorAll('tbody tr');
+    t.querySelectorAll('thead th.w').forEach(function (th, k) { th.classList.toggle('off', k >= n); });
+    var vals = [sim.chr, sim.ref];
+    rows.forEach(function (tr, r) {
+      tr.querySelectorAll('td').forEach(function (td, k) {
+        td.textContent = k < n ? vals[r][k].toFixed(2) : '';
+        td.classList.toggle('off', k >= n);
+      });
+    });
+  }
+
+  function drawDct() {
+    var LO = -1.4, HI = 1.4;
+    function px2(d) { return 178 + (Math.min(HI, Math.max(LO, d)) - LO) / (HI - LO) * 246; }
+    var ex = expectedDCt(sim.E), k = 3 * sim.se, d = sim.dct, s = '';
+    var rows = [['trisomy', 16], ['normal', 44], ['monosomy', 72]];
+    var nHit = rows.filter(function (r) { return Math.abs(d - ex[r[0]]) <= k + 1e-9; }).length;
+    rows.forEach(function (r) {
+      var key = r[0], y = r[1], a = px2(ex[key] - k), b = px2(ex[key] + k);
+      var hit = Math.abs(d - ex[key]) <= k + 1e-9;
+      s += '<text x="0" y="' + (y + 6) + '">' + NAMES[key] + '</text>';
+      s += '<text class="sm" x="92" y="' + (y + 6) + '">' + signed(ex[key], 2) + ' · ' + ratioFromDCt(ex[key], sim.E).toFixed(1) + '×</text>';
+      s += '<rect class="win' + (hit ? (nHit > 1 ? ' multi' : ' hit') : '') + '" x="' + a.toFixed(1) + '" y="' + (y - 10) + '" width="' + Math.max(2, b - a).toFixed(1) + '" height="20" rx="4"/>';
+      s += '<line class="exp" x1="' + px2(ex[key]).toFixed(1) + '" x2="' + px2(ex[key]).toFixed(1) + '" y1="' + (y - 10) + '" y2="' + (y + 10) + '"/>';
+    });
+    s += '<line class="axis" x1="178" x2="424" y1="92" y2="92"/>';
+    [-1, 0, 1].forEach(function (t) {
+      s += '<line class="axis" x1="' + px2(t) + '" x2="' + px2(t) + '" y1="88" y2="96"/>';
+      s += '<text class="muted sm" x="' + px2(t) + '" y="111" text-anchor="middle">' + (t > 0 ? '+1' : (t < 0 ? '−1' : '0')) + '</text>';
+    });
+    var xo = px2(d);
+    s += '<line class="obs-line" x1="' + xo.toFixed(1) + '" x2="' + xo.toFixed(1) + '" y1="4" y2="92"/>';
+    s += '<line class="obs-err" x1="' + px2(d - sim.se).toFixed(1) + '" x2="' + px2(d + sim.se).toFixed(1) + '" y1="92" y2="92"/>';
+    s += '<circle class="obs" cx="' + xo.toFixed(1) + '" cy="92" r="7"/>';
+    $('dct').innerHTML = s;
+    $('dctHead').textContent = 'ΔCt = chr21 − ref: ' + signed(d, 2) + ' ± ' + sim.se.toFixed(2) + ' (1 SE)';
+  }
+
+  function drawVerdict() {
+    var v = sim.verdict;
+    var words = { trisomy: 'Trisomy called', normal: 'Normal called', monosomy: 'Monosomy called', unclear: 'Unclear: add replicates' };
+    var el = $('verdict');
+    var cls = v === 'unclear' ? 'warn' : (v === state.sample ? 'ok' : 'bad');
+    var sym = v === 'unclear' ? '?' : (v === state.sample ? '✔' : '✖');
+    el.className = 'verdict ' + cls;
+    el.textContent = sym + ' ' + words[v];
+    var base = (1 + sim.E).toFixed(2).replace(/\.00$/, '');
+    $('ratioLbl').textContent = 'Copy ratio ' + base + '^(−ΔCt)';
+    $('ratio').textContent = sim.ratio.toFixed(2);
+    var cp = SAMPLES[state.sample];
+    $('ratioExp').textContent = 'expected ' + (cp[0] / cp[1]).toFixed(2) + ' (' + cp[0] + ':' + cp[1] + ')';
+  }
+
+  function drawBlood() {
+    var f = state.ff / 100, ex = plasmaExcess(f), dp = dCtFor(ex, 1, sim.E), k8 = 3 * seDCt(state.sigma, 8);
+    $('ffOut').textContent = state.ff + ' %';
+    $('excess').textContent = ex.toFixed(2);
+    $('plasmaDct').textContent = signed(dp, 2);
+    var msg;
+    if (f === 0) msg = 'No fetal DNA: no excess to find.';
+    else if (state.sigma < 0.005) msg = 'Only zero scatter would show it; real wells always scatter.';
+    else msg = '8 wells: 3 SE = ' + k8.toFixed(2) + ', far wider. Needs ≈' + Math.ceil(wellsNeeded(state.sigma, dp)) + ' wells per target.';
+    $('seComp').textContent = msg;
+    var coloured = Math.round(f * 20), h = '', i;
+    for (i = 0; i < 20; i++) h += '<span class="sq' + (i < coloured ? ' f' : '') + '"></span>';
+    h += '<span class="lbl">' + coloured + ' of 20 fragments fetal (blue)</span>';
+    $('frags').innerHTML = h;
+  }
+
+  function drawOutputs() {
+    $('seed').textContent = String(state.seed);
+    $('noiseVal').textContent = state.sigma.toFixed(2) + ' Ct SD';
+    $('repVal').textContent = state.n + (state.n === 1 ? ' well' : ' wells');
+    $('effVal').textContent = state.eff + ' %';
+    $('ffVal').textContent = state.ff + ' %';
+  }
+
+  function drawReadout(c) {
+    if (c == null) { $('cross').style.opacity = 0; $('readout').textContent = ''; return; }
+    var x = px(c);
+    $('cross').setAttribute('x1', x.toFixed(1));
+    $('cross').setAttribute('x2', x.toFixed(1));
+    $('cross').style.opacity = 1;
+    $('readout').textContent = 'cycle ' + c.toFixed(2) + ' · chr21 ' + fluor(c, sim.ctChr, sim.E).toFixed(3) + ' · ref ' + fluor(c, sim.ctRef, sim.E).toFixed(3);
+  }
+
+  function drawAll() {
+    drawOutputs(); drawPills(); drawCurves(); drawDots(); drawTable(); drawDct(); drawVerdict(); drawBlood();
+  }
+
+  function changed() { recompute(); drawAll(); }
+
+  function setStage(s) {
+    stage = s;
+    var ids = [[], ['stepCurves'], ['stepDots'], ['stepDct', 'stepVerdict'], ['bloodPanel']][s + 1] || [];
+    ['stepCurves', 'stepDots', 'stepDct', 'stepVerdict', 'bloodPanel'].forEach(function (id) {
+      $(id).classList.toggle('on', ids.indexOf(id) >= 0);
+    });
+  }
+
+  function stopPlay() { playing = false; cancelAnimationFrame(raf); }
+
+  function togglePlay() {
+    if (RM) { stopPlay(); playC = X1; drawCurves(); return; }
+    if (playing) { stopPlay(); return; }
+    if (playC >= X1 - 1e-9) playC = X0;
+    playing = true;
+    var start = playC, t0 = performance.now(), dur = 4000 * (X1 - start) / (X1 - X0);
+    function frame(now) {
+      var t = Math.min(1, (now - t0) / dur);
+      playC = start + (X1 - start) * t;
+      drawCurves();
+      if (t < 1) raf = requestAnimationFrame(frame);
+      else playing = false;
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  function syncInputs() {
+    $('noiseDial').value = state.sigma;
+    $('repDial').value = state.n;
+    $('effDial').value = state.eff;
+    $('ffDial').value = state.ff;
+    document.querySelectorAll('input[name=sample]').forEach(function (r) { r.checked = r.value === state.sample; });
+  }
+
+  function reset() {
+    stopPlay();
+    state = { sample: DEF.sample, sigma: DEF.sigma, n: DEF.n, eff: DEF.eff, ff: DEF.ff, seed: DEF.seed };
+    syncInputs();
+    playC = X1;
+    setStage(-1);
+    changed();
+  }
+
+  function fullscreen() {
+    try {
+      if (document.fullscreenElement) {
+        var x = document.exitFullscreen && document.exitFullscreen();
+        if (x && x.catch) x.catch(function () {});
+      } else {
+        var p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+        if (p && p.catch) p.catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  document.querySelectorAll('input[name=sample]').forEach(function (r) {
+    r.addEventListener('change', function () { if (r.checked) { state.sample = r.value; changed(); } });
+  });
+  $('noiseDial').addEventListener('input', function (e) { state.sigma = Number(e.target.value); changed(); });
+  $('repDial').addEventListener('input', function (e) { state.n = Math.round(Number(e.target.value)); changed(); });
+  $('effDial').addEventListener('input', function (e) { state.eff = Math.round(Number(e.target.value)); changed(); });
+  $('ffDial').addEventListener('input', function (e) { state.ff = Math.round(Number(e.target.value)); changed(); });
+  $('newRun').addEventListener('click', function () {
+    state.seed = 1000 + Math.floor(Math.random() * 9000);
+    changed();
+  });
+  $('themeBtn').addEventListener('click', function () {
+    var dark = document.documentElement.getAttribute('data-theme') !== 'light';
+    document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+    $('themeBtn').textContent = dark ? 'Dark theme' : 'Light theme';
+  });
+
+  var svg = $('curves');
+  svg.addEventListener('pointermove', function (e) {
+    var ctm = svg.getScreenCTM();
+    if (!ctm) return;
+    var p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+    var c = X0 + (p.x - 56) / 668 * (X1 - X0);
+    if (c < X0 || c > X1 || c > playC) { drawReadout(null); return; }
+    drawReadout(c);
+  });
+  svg.addEventListener('pointerleave', function () { drawReadout(null); });
+
+  document.addEventListener('keydown', function (e) {
+    var t = e.target, tag = t.tagName, type = (t.type || '').toLowerCase();
+    var ctl = tag === 'INPUT' && (type === 'range' || type === 'radio');
+    if (ctl && e.key.indexOf('Arrow') === 0) return;
+    if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); togglePlay(); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); setStage((stage + 1) % 4); return; }
+    if (e.key === 'r' || e.key === 'R') { reset(); return; }
+    if (e.key === 'f' || e.key === 'F') { fullscreen(); }
+  });
+
+  state = { sample: DEF.sample, sigma: DEF.sigma, n: DEF.n, eff: DEF.eff, ff: DEF.ff, seed: DEF.seed };
+  syncInputs();
+  changed();
+})();
+</script>
+<!-- parts: inputs-switches/64-slide-segments.html (segmented radio group, arrow-key selection), charts-flow/15-crate-weekly-sales-chart.html (crosshair readout on the curves). Grafted from take 3: copies-per-cell pills, expected-value rows for the ΔCt panel. -->
+</body>
+</html>

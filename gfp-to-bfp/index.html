@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mutagenic PCR: GFP to BFP</title>
+<meta name="required-ids" content="stage playBtn stepBtn backBtn resetBtn sceneOut caption dpnToggle codonPanel plate themeBtn fsBtn">
+<script type="application/json" id="demo-meta">{"title":"Mutagenic PCR: GFP to BFP","course":"BMSC 240 L24","summary":"Four beats on one plasmid ring: one base (TAC to CAC, Tyr66 to His) turns GFP blue; a mutant primer carries the change, Pfu copies the whole circle to a nick, DpnI removes the methylated parent, and blue colonies grow."}</script>
+<!-- Parts adapted from Forever AI Components, Copyright (c) 2026 Mr.I, MIT licence (see SOURCES.md) -->
+<style>
+:root{--bg:#0b1630;--panel:#13234a;--ink:#f2f6ff;--muted:#c3d0ec;--blue:#5cb2ff;--green:#45d68f;--orange:#ffa24a;--red:#ff6b6b;--parent:#93a0c2;--chip:#0b1630;--line:rgba(242,246,255,.22)}
+[data-theme="light"]{--bg:#eef2f9;--panel:#ffffff;--ink:#0b1630;--muted:#2f3f63;--blue:#1d5cb8;--green:#136b43;--orange:#a84d00;--red:#a51d1d;--parent:#66738f;--chip:#ffffff;--line:rgba(11,22,48,.25)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:20px/1.3 system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto}
+.top{display:flex;align-items:center;gap:12px;padding:8px 16px;flex-wrap:wrap}
+.top h1{font-size:26px;margin:0;margin-right:auto}
+.course{color:var(--muted);font-size:18px}
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;padding:0 16px;min-height:0}
+.stagewrap{position:relative;min-height:0;background:var(--panel);border-radius:14px;padding:6px;display:flex}
+#stage{flex:1 1 auto;width:100%;height:100%;min-height:0;display:block}
+.side{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;min-height:0}
+.panel{background:var(--panel);border-radius:14px;padding:10px 16px;min-height:0;overflow:hidden;position:relative}
+.cardhead{display:flex;justify-content:space-between;align-items:baseline;font-size:20px;color:var(--muted)}
+.row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:4px 0}
+.row .a{justify-self:end}.row .b{justify-self:start}
+.arrow{font-size:40px;color:var(--muted)}
+.codon{font:800 56px/1.05 ui-monospace,Consolas,"Courier New",monospace;letter-spacing:2px}
+.codon span{display:inline-block;padding:0 4px;border-radius:8px}
+.codon .hit{background:var(--chip);outline:3px solid var(--orange);outline-offset:-3px}
+.aa{font:800 44px/1.1 system-ui,"Segoe UI",Arial,sans-serif}
+.glowrow{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:700}
+.glow{width:44px;height:44px;border-radius:50%;flex:0 0 auto}
+.glow.g{background:radial-gradient(circle,#b8ffd6 0%,#45d68f 45%,rgba(69,214,143,0) 72%);box-shadow:0 0 18px 4px rgba(69,214,143,.55)}
+.glow.b{background:radial-gradient(circle,#d6ecff 0%,#4f9dff 45%,rgba(79,157,255,0) 72%);box-shadow:0 0 18px 4px rgba(79,157,255,.6)}
+.after{transition:opacity .9s ease}
+.after.hidden{opacity:0}
+.tag{display:inline-block;font:700 16px system-ui,Arial,sans-serif;padding:0 7px;border:1.5px dashed var(--orange);color:var(--orange);border-radius:6px;white-space:nowrap}
+.seqline{font-size:20px;margin:6px 0 0;min-height:26px}
+.seqline b{font-family:ui-monospace,Consolas,monospace;font-size:24px;color:var(--blue)}
+.platewrap{display:flex;flex-direction:column}
+#plate{flex:1 1 auto;width:100%;min-height:0;display:block}
+.cap{padding:6px 16px 2px;display:flex;align-items:baseline;gap:16px}
+#sceneOut{display:none}
+#caption{font-size:30px;font-weight:700;margin:0;line-height:1.2}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 16px 10px}
+button{font:700 20px system-ui,"Segoe UI",Arial,sans-serif;padding:7px 14px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;min-height:44px}
+button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#06112a}
+[data-theme="light"] button[aria-pressed="true"]{color:#ffffff}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.dots{display:flex;gap:8px;margin-left:auto;align-items:center;font-size:18px;color:var(--muted)}
+.dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--muted)}
+.dot.on{background:var(--blue);border-color:var(--blue)}
+svg text{font-family:system-ui,"Segoe UI",Arial,sans-serif}
+svg .lbl{font:700 20px system-ui,"Segoe UI",Arial,sans-serif;fill:var(--ink)}
+svg .end{font:800 19px system-ui,"Segoe UI",Arial,sans-serif;fill:var(--ink)}
+svg .chip{fill:var(--chip);stroke:var(--line);stroke-width:1}
+svg .mid{font:700 22px system-ui,"Segoe UI",Arial,sans-serif;fill:var(--ink)}
+svg .mid2{font:600 19px system-ui,"Segoe UI",Arial,sans-serif;fill:var(--muted)}
+svg .warn{font:700 19px system-ui,Arial,sans-serif;fill:var(--orange)}
+svg .stz{font:700 15px system-ui,Arial,sans-serif;fill:var(--orange)}
+svg .par{fill:none;stroke:var(--parent);stroke-width:8}
+svg .parArrow{fill:var(--parent)}
+svg .prim{fill:none;stroke:var(--ink);stroke-width:11;stroke-linecap:round}
+svg .new{fill:none;stroke:var(--blue);stroke-width:10;stroke-linecap:butt}
+svg .tip{fill:var(--blue)}
+svg .gene{fill:none;stroke:var(--green);stroke-width:12;opacity:.55}
+svg .bub{fill:var(--chip);stroke:var(--orange);stroke-width:4}
+svg .cut{stroke:var(--red);stroke-width:5;stroke-linecap:round}
+svg .meth{font:800 16px system-ui,Arial,sans-serif;fill:var(--orange)}
+svg .nick{font:700 18px system-ui,Arial,sans-serif;fill:var(--orange)}
+@media (max-width:767px){
+  html,body{overflow-x:hidden;overflow-y:auto;height:auto}
+  body{display:block}
+  .main{grid-template-columns:1fr}
+  .stagewrap{height:360px}
+  .side{grid-template-rows:auto auto}
+  .platewrap{height:240px}
+  .codon{font-size:44px}.aa{font-size:34px}
+  #caption{font-size:24px}
+  .cap{flex-direction:column;gap:2px}
+  .top h1{font-size:22px}
+}
+@media (prefers-reduced-motion: reduce){
+  .after{transition:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Mutagenic PCR: GFP to BFP</h1>
+  <span class="course">BMSC 240 L24</span>
+  <button id="fsBtn" type="button">Full screen (F)</button>
+  <button id="themeBtn" type="button">Light theme</button>
+</header>
+<main class="main">
+  <div class="stagewrap"><svg id="stage" viewBox="0 0 600 580" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Plasmid ring animation"></svg></div>
+  <div class="side">
+    <section class="panel" id="codonPanel" aria-live="polite">
+      <div class="cardhead"><span>Codon 66 (chromophore)</span><span class="tag">glow STYLISED</span></div>
+      <div class="row"><span class="codon a" id="wtCodon"><span class="hit">T</span>AC</span><span class="arrow after" id="arr1">&rarr;</span><span class="codon b after" id="mtCodon" style="color:var(--blue)"><span class="hit">C</span>AC</span></div>
+      <div class="row"><span class="aa a">Tyr</span><span class="arrow after" id="arr2">&rarr;</span><span class="aa b after" id="mtAa" style="color:var(--blue)">His</span></div>
+      <div class="row"><span class="glowrow a"><span class="glow g"></span>green</span><span class="arrow after" id="arr3">&rarr;</span><span class="glowrow b after" id="mtGlow"><span class="glow b"></span>blue</span></div>
+      <p class="seqline" id="seqLine"></p>
+    </section>
+    <section class="panel platewrap">
+      <div class="cardhead"><span>Plate under a UV lamp</span><span class="tag">STYLISED colours, counts</span></div>
+      <svg id="plate" viewBox="0 0 400 230" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Agar plate"></svg>
+    </section>
+  </div>
+</main>
+<div class="cap"><p id="sceneOut"></p><p id="caption"></p></div>
+<div class="ctrls">
+  <button id="backBtn" type="button">&larr; Back</button>
+  <button id="playBtn" type="button" aria-pressed="false">Play (Space)</button>
+  <button id="stepBtn" type="button">Step &rarr;</button>
+  <button id="resetBtn" type="button">Reset (R)</button>
+  <button id="dpnToggle" type="button" aria-pressed="true">DpnI: on</button>
+</div>
+<script>
+"use strict";
+/* ---------- model (CLAIMS C4, C5, C6, C7, C9) ---------- */
+var BASES = "TCAG";
+var AA_TABLE = "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG";
+function translate(c){ return AA_TABLE[BASES.indexOf(c[0]) * 16 + BASES.indexOf(c[1]) * 4 + BASES.indexOf(c[2])]; }
+function translateSeq(s){ var o = ""; for (var i = 0; i + 3 <= s.length; i += 3) o += translate(s.substr(i, 3)); return o; }
+function revcomp(s){ var m = {A:"T", T:"A", G:"C", C:"G"}; return s.split("").reverse().map(function(b){ return m[b]; }).join(""); }
+function diffPos(a, b){ var o = []; for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) o.push(i); return o; }
+var WT = "CTGACCTACGGCGTG";            /* EGFP codons 64-68 (avGFP numbering), GenBank U55762 */
+var MUT = "CTGACCCACGGCGTG";           /* Y66H: one T to C */
+var FWD_CORE = MUT;                    /* forward primer core, coding sense, carries CAC */
+var REV_CORE = revcomp(MUT);           /* reverse primer core = complement, carries GTG */
+/* Ring geometry: angles clockwise from 12 o'clock. Outer parental = coding strand, 5'->3' clockwise.
+   Inner parental = template strand, 5'->3' anticlockwise (antiparallel). Stylised, not to scale. */
+var CX = 300, CY = 300, R_OUT = 222, R_REV = 197, R_FWD = 150, R_IN = 125;
+var HALF = 18;                          /* primer half-span in degrees (stylised length, flanks unlettered) */
+var CODON66 = 0;                        /* angle of codon 66's first base */
+var GAP = 4;                            /* drawn width of each nick, degrees */
+/* each primer: which parental strand it pairs with, its direction (+1 clockwise), its 5' and 3' angles */
+var PRIMERS = {
+  fwd: {r: R_FWD, pairsWith: "template", dir: +1, five: -HALF, three: +HALF, core: FWD_CORE},
+  rev: {r: R_REV, pairsWith: "coding",   dir: -1, five: +HALF, three: -HALF, core: REV_CORE}
+};
+/* a new strand grows 5'->3' from the primer's 3' end, once round, and stops just short of the primer's own 5' end */
+function newStrand(p){ var start = p.three, end = p.five + p.dir * 360 - p.dir * GAP; return {start: start, end: end, dir: p.dir, nickAt: p.five - p.dir * GAP / 2}; }
+var STRAND_DIR = {coding: +1, template: -1};
+/* DpnI cuts methylated GATC on both strands or one (hemimethylated); the PCR product is unmethylated */
+function dpnCuts(methylStrands){ return methylStrands >= 1; }
+/* colonies: STYLISED fractions (CLAIMS C9) */
+var NCOL = 46, SEED = 240;
+function greenFrac(dpn){ return dpn ? 0.05 : 0.5; }
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function colonies(dpn){
+  var r = mulberry32(SEED), out = [], ng = Math.round(NCOL * greenFrac(dpn));
+  for (var i = 0; i < NCOL; i++) { var a = r() * Math.PI * 2, d = Math.sqrt(r()) * 0.86; out.push({x: Math.cos(a) * d, y: Math.sin(a) * d, s: 0.8 + r() * 0.5}); }
+  for (var k = 0; k < NCOL; k++) out[k].kind = k < ng ? "g" : "b";
+  return out;
+}
+/* one stylised UV lamp: both fluoresce (BFP blue; GFP green). Under white light neither shows colour. */
+function colonyFill(kind, lamp){ return lamp === "uv" ? (kind === "g" ? "green" : "blue") : "none"; }
+
+/* ---------- beats ---------- */
+var STEPS = [
+  {beat: 1, dur: 1200, cap: "One letter changes: TAC becomes CAC, so Tyr becomes His."},
+  {beat: 2, dur: 1400, cap: "The primer carries the change: it anneals with one mismatched base."},
+  {beat: 3, dur: 3200, cap: "Pfu copies the whole circle 5'→3' and stops at a nick."},
+  {beat: 4, dur: 1500, cap: "DpnI cuts the old, methylated plasmid; the new DNA is not methylated.", capOff: "DpnI off: the old plasmid survives and gets transformed too."},
+  {beat: 4, dur: 1500, cap: "Transform E. coli: colonies glow blue under the UV lamp.", capOff: "Without DpnI, many green colonies carry the old plasmid."}
+];
+function words(s){ return s.trim().split(/\s+/).length; }
+
+/* ---------- self-test ---------- */
+window.DEMOTEST = function(){
+  var c = [];
+  function ok(name, got, want){ c.push({name: name, ok: JSON.stringify(got) === JSON.stringify(want), got: got, want: want}); }
+  ok("translate TAC", translate("TAC"), "Y");
+  ok("translate CAC", translate("CAC"), "H");
+  ok("wild type 64-68", translateSeq(WT), "LTYGV");
+  ok("mutant 64-68", translateSeq(MUT), "LTHGV");
+  ok("exactly one base differs, codon 66 first base", diffPos(WT, MUT), [6]);
+  ok("revcomp(forward core) = reverse core", revcomp(FWD_CORE), REV_CORE);
+  var wtRev = revcomp(WT), mi = diffPos(wtRev, REV_CORE);
+  ok("reverse primer: one change only", mi.length, 1);
+  ok("reverse primer reads GTG where template-sense reads GTA", [REV_CORE.substr(mi[0] - 2, 3), wtRev.substr(mi[0] - 2, 3)], ["GTG", "GTA"]);
+  ["fwd", "rev"].forEach(function(k){
+    var p = PRIMERS[k], s = newStrand(p);
+    ok(k + " primer antiparallel to its template", p.dir, -STRAND_DIR[p.pairsWith]);
+    ok(k + " runs 5'->3' from 5' end to 3' end", Math.sign(p.three - p.five), p.dir);
+    ok(k + " extension starts at the primer's 3' end", s.start, p.three);
+    ok(k + " extension runs the primer's own 5'->3' way", Math.sign(s.end - s.start), p.dir);
+    ok(k + " extension goes once round and stops before the 5' end", Math.round(Math.abs(s.end - s.start) + GAP + 2 * HALF), 360);
+    ok(k + " mismatch bubble at codon 66", (CODON66 >= Math.min(p.five, p.three) && CODON66 <= Math.max(p.five, p.three)), true);
+  });
+  ok("primers run opposite ways", PRIMERS.fwd.dir, -PRIMERS.rev.dir);
+  ok("DpnI cuts fully methylated", dpnCuts(2), true);
+  ok("DpnI cuts hemimethylated", dpnCuts(1), true);
+  ok("DpnI spares unmethylated PCR product", dpnCuts(0), false);
+  function gcount(d){ return colonies(d).filter(function(x){ return x.kind === "g"; }).length; }
+  ok("more green with DpnI off", gcount(false) > gcount(true), true);
+  ok("colour only under the UV lamp", [colonyFill("b", "white"), colonyFill("g", "white"), colonyFill("b", "uv"), colonyFill("g", "uv")], ["none", "none", "blue", "green"]);
+  ok("four beats", STEPS[STEPS.length - 1].beat, 4);
+  ok("captions at most 12 words", STEPS.every(function(s){ return words(s.cap) <= 12 && (!s.capOff || words(s.capOff) <= 12); }), true);
+  return {ok: c.every(function(x){ return x.ok; }), checks: c};
+};
+
+/* ---------- drawing ---------- */
+var S = {i: 0, t: 1, playing: false, dpn: true};
+var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function $(id){ return document.getElementById(id); }
+function P(th, r){ var a = th * Math.PI / 180; return [CX + r * Math.sin(a), CY - r * Math.cos(a)]; }
+function f(n){ return n.toFixed(1); }
+function arcPath(r, a0, a1){
+  var lo = Math.min(a0, a1), hi = Math.max(a0, a1);
+  if (hi - lo >= 359.9) return '<circle cx="' + CX + '" cy="' + CY + '" r="' + r + '"';
+  var p0 = P(lo, r), p1 = P(hi, r), large = (hi - lo) > 180 ? 1 : 0;
+  return '<path d="M' + f(p0[0]) + ' ' + f(p0[1]) + ' A' + r + ' ' + r + ' 0 ' + large + ' 1 ' + f(p1[0]) + ' ' + f(p1[1]) + '"';
+}
+function arc(r, a0, a1, cls, extra){ return arcPath(r, a0, a1) + ' class="' + cls + '" ' + (extra || '') + '/>'; }
+function chipText(x, y, s, cls){
+  var w = s.length * 10 + 10;
+  return '<rect class="chip" x="' + f(x - w / 2) + '" y="' + f(y - 14) + '" width="' + w + '" height="26" rx="6"/>' +
+         '<text x="' + f(x) + '" y="' + f(y + 6) + '" class="' + (cls || 'end') + '" text-anchor="middle">' + s + '</text>';
+}
+function endLabel(th, r, s){ var p = P(th, r); return chipText(p[0], p[1], s, 'end'); }
+/* arrowhead at angle th on radius r pointing along dir (+1 clockwise) */
+function head(th, r, dir, cls, size){
+  size = size || 13;
+  var tip = P(th + dir * 2.2, r), a = (th) * Math.PI / 180;
+  var tx = Math.cos(a) * dir, ty = Math.sin(a) * dir;      /* tangent (clockwise) */
+  var nx = Math.sin(a), ny = -Math.cos(a);                 /* outward normal */
+  var bx = tip[0] - tx * size, by = tip[1] - ty * size;
+  return '<polygon class="' + cls + '" points="' + f(tip[0]) + ',' + f(tip[1]) + ' ' + f(bx + nx * size * 0.6) + ',' + f(by + ny * size * 0.6) + ' ' + f(bx - nx * size * 0.6) + ',' + f(by - ny * size * 0.6) + '"/>';
+}
+function ease(t){ return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+var LR = {fwd: R_FWD - 26, rev: R_REV + 27};   /* 5'/3' labels sit just inside (fwd) or outside (rev) each track */
+var METH = [60, 150, 240, 315];   /* stylised GATC sites on the parental plasmid */
+
+function drawStage(){
+  var st = STEPS[S.i], t = ease(S.t), h = "";
+  var b = st.beat, sub = S.i;
+  var parentGone = (sub >= 3 && S.dpn) ? (sub === 3 ? t : 1) : 0;
+  /* GFP gene band and codon 66 tick (persistent) */
+  h += arc(R_OUT + 16, -55, 75, 'gene');
+  var gp = P(52, R_OUT + 44); h += '<text x="' + f(gp[0]) + '" y="' + f(gp[1]) + '" class="lbl" text-anchor="middle" style="fill:var(--green)">GFP gene</text>';
+  var c0 = P(CODON66, R_OUT + 10), c1 = P(CODON66, R_OUT + 26);
+  h += '<line x1="' + f(c0[0]) + '" y1="' + f(c0[1]) + '" x2="' + f(c1[0]) + '" y2="' + f(c1[1]) + '" stroke="var(--orange)" stroke-width="4"/>';
+  h += '<text x="' + CX + '" y="' + f(CY - R_OUT - 34) + '" class="warn" text-anchor="middle">codon 66</text>';
+  /* parental strands: grey, with direction arrowheads (antiparallel) */
+  var op = 1 - 0.85 * parentGone;
+  if (parentGone < 1) {
+    if (parentGone === 0) {
+      h += arc(R_OUT, 0, 360, 'par') + arc(R_IN, 0, 360, 'par');
+    } else {
+      /* fragments drift apart as DpnI cuts */
+      var cuts = METH.concat([360 + METH[0]]);
+      for (var k = 0; k < METH.length; k++) {
+        var a0 = cuts[k] + 4 * parentGone, a1 = cuts[k + 1] - 4 * parentGone;
+        h += arc(R_OUT + 18 * parentGone, a0, a1, 'par', 'opacity="' + op + '"');
+        h += arc(R_IN - 18 * parentGone, a0, a1, 'par', 'opacity="' + op + '"');
+      }
+    }
+    [100, 200, 280].forEach(function(a){ h += '<g opacity="' + op + '">' + head(a, R_OUT, +1, 'parArrow', 15) + head(a, R_IN, -1, 'parArrow', 15) + '</g>'; });
+  }
+  /* methyl marks and DpnI cuts (beat 4) */
+  if (sub >= 3) {
+    METH.forEach(function(a){
+      var pm = P(a, R_OUT + 30);
+      h += '<text x="' + f(pm[0]) + '" y="' + f(pm[1] + 6) + '" class="meth" text-anchor="middle" opacity="' + (1 - parentGone) + '">m</text>';
+      if (S.dpn) { var q0 = P(a, R_IN - 14), q1 = P(a, R_OUT + 14); if (sub === 3 && S.t < 1) h += '<line class="cut" x1="' + f(q0[0]) + '" y1="' + f(q0[1]) + '" x2="' + f(q1[0]) + '" y2="' + f(q1[1]) + '" opacity="' + (1 - t) + '"/>'; }
+    });
+  }
+  /* primers (beat 2 on) */
+  if (sub >= 1) {
+    var inT = sub === 1 ? t : 1;
+    ["fwd", "rev"].forEach(function(k){
+      var p = PRIMERS[k], s = newStrand(p);
+      var slide = (1 - inT) * (k === "fwd" ? -60 : 60);       /* slides in from the ring's centre or edge */
+      var r = p.r + (k === "fwd" ? slide * 0.6 : slide * 0.4);
+      /* new strand (beat 3 on) */
+      if (sub >= 2) {
+        var g = sub === 2 ? t : 1, endA = s.start + (s.end - s.start) * g;
+        if (Math.abs(endA - s.start) > 0.5) h += arc(p.r, s.start, endA, 'new');
+        h += head(endA, p.r, p.dir, 'tip', 16);
+        h += endLabel(g >= 1 ? p.five - p.dir * 14 : endA, LR[k], "3'");
+        if (g >= 1) { var nk = P(s.nickAt, k === "fwd" ? 92 : 254); h += chipText(nk[0], nk[1], "nick", 'nick'); }
+      }
+      h += '<g opacity="' + (0.25 + 0.75 * inT) + '">' + arc(r, -HALF, HALF, 'prim');
+      var bp = P(CODON66, r); h += '<circle class="bub" cx="' + f(bp[0]) + '" cy="' + f(bp[1]) + '" r="10"/>';
+      h += endLabel(sub >= 2 ? p.five + p.dir * 5 : p.five, LR[k] + (r - p.r), "5'");
+      if (sub === 1) h += endLabel(p.three, LR[k] + (r - p.r), "3'");
+      h += '</g>';
+    });
+  }
+  /* centre text */
+  var mid = [], cy = CY - 10;
+  if (sub === 0) mid = [["mid", "GFP plasmid"], ["mid2", "double-stranded ring"]];
+  if (sub === 1) mid = [["mid", "Two mutant primers"], ["warn", "orange = mismatch"], ["mid2", "forward reads CAC"], ["mid2", "reverse reads GTG"]];
+  if (sub === 2) mid = [["mid", "Pfu copies 5'→3'"], ["mid2", "it proofreads, so"], ["mid2", "copies are faithful"], ["mid", "blue = new mutant DNA"]];
+  if (sub === 3) mid = S.dpn ? [["mid", "DpnI cuts at m"], ["mid2", "m = methylated GATC"], ["mid2", "(old plasmid only)"], ["mid", "blue nicked circle stays"]] : [["warn", "DpnI off"], ["mid2", "old plasmid stays"]];
+  if (sub === 4) mid = [["mid", "into E. coli"], ["mid2", "nicks are repaired"]];
+  var y0 = cy - (mid.length - 1) * 14;
+  mid.forEach(function(m, j){ h += '<text x="' + CX + '" y="' + f(y0 + j * 28) + '" class="' + m[0] + '" text-anchor="middle">' + m[1] + '</text>'; });
+  h += '<text x="10" y="572" class="stz">STYLISED drawing, not to scale</text>';
+  $('stage').innerHTML = h;
+}
+
+function drawPlate(){
+  var sub = S.i, h = "", W = 400, H = 230, cx = 130, cy = 115, R = 100;
+  h += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (R + 6) + '" fill="none" stroke="var(--muted)" stroke-width="3"/>';
+  h += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="#0a1022" opacity=".85"/>';
+  var shown = sub === 4 ? ease(S.t) : 0;
+  if (sub < 4) {
+    h += '<text x="' + cx + '" y="' + (cy + 7) + '" text-anchor="middle" style="font:600 18px system-ui;fill:#c3d0ec">plate comes</text><text x="' + cx + '" y="' + (cy + 31) + '" text-anchor="middle" style="font:600 18px system-ui;fill:#c3d0ec">at the end</text>';
+  } else {
+    var cols = colonies(S.dpn), n = Math.round(cols.length * shown), ng = 0;
+    for (var i = 0; i < cols.length; i++) {
+      var c = cols[i]; if (c.kind === "g") ng++;
+      if (i >= n) continue;
+      var fill = colonyFill(c.kind, "uv") === "green" ? "#45d68f" : "#5aa6ff";
+      h += '<circle cx="' + f(cx + c.x * R) + '" cy="' + f(cy + c.y * R) + '" r="' + f(7 * c.s) + '" fill="' + fill + '" style="filter:drop-shadow(0 0 4px ' + fill + ')"/>';
+    }
+    var nb = cols.length - ng;
+    h += '<text x="250" y="80" style="font:800 26px system-ui;fill:var(--blue)">' + nb + ' blue</text>';
+    h += '<text x="250" y="112" style="font:800 26px system-ui;fill:var(--green)">' + ng + ' green</text>';
+    h += '<text x="250" y="146" style="font:600 17px system-ui;fill:var(--muted)">DpnI ' + (S.dpn ? 'on' : 'off') + '</text>';
+    h += '<text x="250" y="170" style="font:600 17px system-ui;fill:var(--muted)">seed ' + SEED + '</text>';
+  }
+  $('plate').innerHTML = h;
+}
+
+function drawCard(){
+  var revealed = S.i > 0 || S.t >= 1 ? 1 : 0;
+  ["arr1", "mtCodon", "arr2", "mtAa", "arr3", "mtGlow"].forEach(function(id){ $(id).classList.toggle("hidden", !revealed); });
+  $('seqLine').innerHTML = S.i === 4 && S.t >= 1 ? 'Sequence a blue colony: <b>CAC</b> at codon 66.' : '';
+}
+
+function drawText(){
+  var st = STEPS[S.i];
+  $('sceneOut').textContent = "Beat " + st.beat + " of 4" + (reduce ? " (still)" : "");
+  $('caption').textContent = (!S.dpn && st.capOff) ? st.capOff : st.cap;
+  document.querySelectorAll('.dot').forEach(function(d){ d.classList.toggle('on', +d.getAttribute('data-b') <= st.beat); });
+  $('playBtn').textContent = S.playing ? "Pause (Space)" : "Play (Space)";
+  $('playBtn').setAttribute('aria-pressed', S.playing ? "true" : "false");
+  $('dpnToggle').textContent = "DpnI: " + (S.dpn ? "on" : "off");
+  $('dpnToggle').setAttribute('aria-pressed', S.dpn ? "true" : "false");
+  $('backBtn').disabled = S.i === 0;
+}
+function render(){ drawStage(); drawPlate(); drawCard(); drawText(); }
+
+/* ---------- timing ---------- */
+var raf = 0, timer = 0;
+function go(i, animate){
+  cancelAnimationFrame(raf);
+  S.i = Math.max(0, Math.min(STEPS.length - 1, i));
+  if (!animate || reduce) { S.t = 1; render(); return; }
+  var d = STEPS[S.i].dur, t0 = performance.now();
+  S.t = 0; render();
+  function frame(now){ S.t = Math.min(1, (now - t0) / d); render(); if (S.t < 1) raf = requestAnimationFrame(frame); else if (S.playing) schedule(); }
+  raf = requestAnimationFrame(frame);
+}
+function schedule(){
+  clearTimeout(timer);
+  if (S.i >= STEPS.length - 1) { S.playing = false; render(); return; }
+  timer = setTimeout(function(){ if (S.playing) { go(S.i + 1, true); if (reduce) schedule(); } }, reduce ? 2500 : 1800);
+}
+function step(){ stopPlay(); if (S.i < STEPS.length - 1) go(S.i + 1, true); }
+function back(){ stopPlay(); go(S.i - 1, false); }
+function reset(){ stopPlay(); go(0, false); }
+function stopPlay(){ S.playing = false; clearTimeout(timer); }
+function togglePlay(){
+  if (S.playing) { stopPlay(); render(); return; }
+  S.playing = true;
+  if (S.i >= STEPS.length - 1) { S.i = 0; go(0, true); if (reduce) schedule(); }
+  else if (S.t >= 1) { go(S.i + 1, true); if (reduce) schedule(); }
+  render();
+}
+function toggleFs(){
+  try {
+    if (document.fullscreenElement) { var p = document.exitFullscreen(); if (p && p.catch) p.catch(function(){}); }
+    else { var q = document.documentElement.requestFullscreen(); if (q && q.catch) q.catch(function(){}); }
+  } catch (e) {}
+}
+$('playBtn').addEventListener('click', togglePlay);
+$('stepBtn').addEventListener('click', step);
+$('backBtn').addEventListener('click', back);
+$('resetBtn').addEventListener('click', reset);
+$('fsBtn').addEventListener('click', toggleFs);
+$('dpnToggle').addEventListener('click', function(){ S.dpn = !S.dpn; render(); });
+$('themeBtn').addEventListener('click', function(){
+  var r = document.documentElement, light = r.getAttribute('data-theme') !== 'light';
+  r.setAttribute('data-theme', light ? 'light' : 'dark');
+  $('themeBtn').textContent = light ? 'Dark theme' : 'Light theme';
+});
+document.addEventListener('keydown', function(e){
+  var tn = (e.target && e.target.tagName) || "";
+  if (tn === 'INPUT' || tn === 'TEXTAREA') return;
+  if (e.key === ' ') { if (tn === 'BUTTON') return; e.preventDefault(); togglePlay(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); step(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); back(); }
+  else if (e.key === 'r' || e.key === 'R') reset();
+  else if (e.key === 'f' || e.key === 'F') toggleFs();
+});
+document.addEventListener('visibilitychange', function(){ if (document.hidden) { stopPlay(); render(); } });
+go(0, true);
+</script>
+<!-- parts: cosmic-space/10-solar-flare-pulse.html (radial glow for the green/blue chromophore dots, via take 3), organic-nature/03-flickering-fire.html (CSS-variable theme tokens with a [data-theme=light] override, via take 3); rewritten, not pasted -->
+</body>
+</html>

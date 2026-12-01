@@ -24,6 +24,8 @@ a.card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-bo
 .course,.topic{font-size:13px;font-weight:600;background:var(--chip);color:var(--acc);border-radius:999px;padding:2px 10px}
 h2{font-size:19px;margin:0}
 .topic{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:500}
+.tag{font-size:13px;color:var(--muted);border-radius:999px;padding:2px 9px;background:var(--chip)}
+.filters .lab{font-size:14px;color:var(--muted);align-self:center;margin-right:2px}
 .body p{margin:0;color:var(--muted);font-size:15px}
 footer{color:var(--muted);font-size:14px;margin-top:28px}
 </style>
@@ -32,34 +34,46 @@ footer{color:var(--muted);font-size:14px;margin-top:28px}
 <div class="wrap">
   <h1>BMSC class demos</h1>
   <p class="lede">Interactive visuals used in class. Click a card to open it; each runs in the browser with nothing to install. Most have keyboard keys listed along their top bar (Space plays, F is full screen).</p>
-  <div class="filters" id="filters"></div>
+  <div class="filters" id="filters" aria-label="Course"></div>
+  <div class="filters" id="tagfilters" aria-label="Tag"></div>
   <div class="grid" id="grid"></div>
-  <footer>Each demo folder also has CLAIMS.md and SOURCES.md listing what it shows and where that comes from.</footer>
+  <footer>Each demo folder also has SOURCES.md (and, for the simulations, CLAIMS.md) listing what it shows and where that comes from.</footer>
 </div>
 <script>
 // Edit this list to add, remove or relabel demos. "href" is the demo's folder next to this page.
-// course: the class it is used in (leave '' to show only the topic); topic: what it is about.
+// course: the class it is used in (leave '' to show only the topic); topic: what it is about;
+// tags: short labels for the Tag filter (reuse existing ones where they fit).
 var DEMOS = [
-  {href: 'stacking-gel/', img: 'thumbs/stacking-gel.jpg', course: 'BMSC 240', topic: 'Electrophoresis', title: 'Stacking gel: a rolling start for proteins', blurb: 'Discontinuous SDS-PAGE: chloride leads, glycine trails, and every load squeezes into the same thin band before the running gel. Side by side with a one-gel run.'},
-  {href: 'two-d-page/', img: 'thumbs/two-d-page.jpg', course: 'BMSC 240', topic: 'Electrophoresis', title: '2-D PAGE: focus by pI, then separate by size', blurb: 'Isoelectric focusing, with a kick past the pI that flips the charge and pulls the protein back; then SDS and a second gel sort by size.'},
-  {href: 'pcr-plateau/', img: 'thumbs/pcr-plateau.jpg', course: 'BMSC 240', topic: 'PCR', title: 'PCR plateau: why amplification stops', blurb: 'Copies per tube by cycle: Taq runs short near cycle 20 and strands re-pair with their partners, so the curve flattens. Includes a 100-fold dilution series.'},
-  {href: 'blue-white-screening/', img: 'thumbs/blue-white-screening.jpg', course: 'BMSC 240', topic: 'Cloning', title: 'Blue-white screening: alpha complementation', blurb: 'How lacZ alpha from the plasmid and omega from the host make a working enzyme, why an insert gives a white colony, and why alpha is so small.'},
-  {href: 'sec-fraction-size/', img: 'thumbs/sec-fraction-size.jpg', course: 'BMSC 240', topic: 'Protein purification', title: 'Size exclusion: big fractions hide peaks', blurb: 'The same column collected in 2, 5, 10 or 20 fractions: coarse fractions blur separate peaks into one.'},
-  {href: 'enzyme-inhibition-mm-lb/', img: 'thumbs/enzyme-inhibition-mm-lb.jpg', course: 'BMSC 240', topic: 'Enzyme kinetics', title: 'Michaelis-Menten and Lineweaver-Burk with inhibitors', blurb: 'A simulated assay with and without inhibitor: which type moves Km and Vmax, and where the double-reciprocal lines meet.'},
-  {href: 'fret/', img: 'thumbs/fret.jpg', course: 'BMSC 240', topic: 'Fluorescence', title: 'FRET: spectral overlap, distance, and two uses', blurb: 'Drag the acceptor spectrum to change the overlap, drag the dyes apart to watch efficiency fall with the sixth power of distance, then see FRET report protein contact and a change of shape.'},
-  {href: 'hlh-dimer-ebox/', img: 'thumbs/hlh-dimer-ebox.jpg', course: 'BMSC 320', topic: 'Gene regulation', title: 'HLH homodimer reading E-boxes', blurb: 'A basic helix-loop-helix dimer reads the two half-sites of an E-box; change the site, spacing and protein class and watch binding respond.'},
-  {href: 'dna-protein-3d/', img: 'thumbs/dna-protein-3d.jpg', course: 'BMSC 320', topic: 'DNA-protein recognition', title: 'B-DNA and a protein in 3-D', blurb: 'Rotate B-DNA, dock a protein in the major groove, and see which contacts hold it there.'}
+  {href: 'calc-practice/', tags: ['Calculations'], img: 'thumbs/calc-practice.jpg', course: 'BMSC 240', topic: 'Practice', title: 'BMSC 240 calculation practice', blurb: 'Random practice questions for every calculation type in the course, with a scrap pad, answer checking, and worked solutions that name the common mistakes.'},
+  {href: 'stacking-gel/', tags: ['Protein', 'Electrophoresis'], img: 'thumbs/stacking-gel.jpg', course: 'BMSC 240', topic: 'Electrophoresis', title: 'Stacking gel: a rolling start for proteins', blurb: 'Discontinuous SDS-PAGE: chloride leads, glycine trails, and every load squeezes into the same thin band before the running gel. Side by side with a one-gel run.'},
+  {href: 'two-d-page/', tags: ['Protein', 'Electrophoresis'], img: 'thumbs/two-d-page.jpg', course: 'BMSC 240', topic: 'Electrophoresis', title: '2-D PAGE: focus by pI, then separate by size', blurb: 'Isoelectric focusing, with a kick past the pI that flips the charge and pulls the protein back; then SDS and a second gel sort by size.'},
+  {href: 'pcr-plateau/', tags: ['PCR', 'DNA'], img: 'thumbs/pcr-plateau.jpg', course: 'BMSC 240', topic: 'PCR', title: 'PCR plateau: why amplification stops', blurb: 'Copies per tube by cycle: Taq runs short near cycle 20 and strands re-pair with their partners, so the curve flattens. Includes a 100-fold dilution series.'},
+  {href: 'blue-white-screening/', tags: ['Cloning', 'DNA', 'Bacteria'], img: 'thumbs/blue-white-screening.jpg', course: 'BMSC 240', topic: 'Cloning', title: 'Blue-white screening: alpha complementation', blurb: 'How lacZ alpha from the plasmid and omega from the host make a working enzyme, why an insert gives a white colony, and why alpha is so small.'},
+  {href: 'sec-fraction-size/', tags: ['Protein', 'Chromatography'], img: 'thumbs/sec-fraction-size.jpg', course: 'BMSC 240', topic: 'Protein purification', title: 'Size exclusion: big fractions hide peaks', blurb: 'The same column collected in 2, 5, 10 or 20 fractions: coarse fractions blur separate peaks into one.'},
+  {href: 'enzyme-inhibition-mm-lb/', tags: ['Enzyme', 'Protein'], img: 'thumbs/enzyme-inhibition-mm-lb.jpg', course: 'BMSC 240', topic: 'Enzyme kinetics', title: 'Michaelis-Menten and Lineweaver-Burk with inhibitors', blurb: 'A simulated assay with and without inhibitor: which type moves Km and Vmax, and where the double-reciprocal lines meet.'},
+  {href: 'fret/', tags: ['Fluorescence', 'Protein'], img: 'thumbs/fret.jpg', course: 'BMSC 240', topic: 'Fluorescence', title: 'FRET: spectral overlap, distance, and two uses', blurb: 'Drag the acceptor spectrum to change the overlap, drag the dyes apart to watch efficiency fall with the sixth power of distance, then see FRET report protein contact and a change of shape.'},
+  {href: 'hlh-dimer-ebox/', tags: ['DNA', 'Protein', 'Gene regulation'], img: 'thumbs/hlh-dimer-ebox.jpg', course: 'BMSC 320', topic: 'Gene regulation', title: 'HLH homodimer reading E-boxes', blurb: 'A basic helix-loop-helix dimer reads the two half-sites of an E-box; change the site, spacing and protein class and watch binding respond.'},
+  {href: 'dna-protein-3d/', tags: ['DNA', 'Protein'], img: 'thumbs/dna-protein-3d.jpg', course: 'BMSC 320', topic: 'DNA-protein recognition', title: 'B-DNA and a protein in 3-D', blurb: 'Rotate B-DNA, dock a protein in the major groove, and see which contacts hold it there.'},
+  {href: 'qpcr-trisomy/', tags: ['PCR', 'DNA', 'Diagnostics'], img: 'thumbs/qpcr-trisomy.jpg', course: 'BMSC 240', topic: 'PCR', title: 'qPCR counts chromosomes: trisomy 21', blurb: 'A chromosome 21 target against a reference: an extra copy moves the curve only 0.58 cycles (1.5x, not 2x), so replicates matter. In maternal blood the shift is too small for qPCR, which is why screening sequences instead.'},
+  {href: 'assembly-pcr/', tags: ['PCR', 'DNA'], img: 'thumbs/assembly-pcr.jpg', course: 'BMSC 240', topic: 'PCR', title: 'Assembly PCR: a gene from oligos', blurb: 'Overlapping oligos on alternating strands join cycle by cycle where their 3-prime ends meet; end primers then pick out the full-length gene. With the cost of building polio from data.'},
+  {href: 'gfp-to-bfp/', tags: ['PCR', 'DNA', 'Cloning', 'Fluorescence'], img: 'thumbs/gfp-to-bfp.jpg', course: 'BMSC 240', topic: 'PCR', title: 'Mutagenic PCR: GFP to BFP', blurb: 'One letter, TAC to CAC, turns Tyr66 into His and green into blue. The primer carries the change, Pfu copies the circle, DpnI removes the old plasmid.'}
 ];
-var grid = document.getElementById('grid'), filt = document.getElementById('filters'), pick = 'All';
+var grid = document.getElementById('grid'), filt = document.getElementById('filters'), tfilt = document.getElementById('tagfilters'), pick = 'All', tpick = 'All';
 function esc(s) { return s.replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+function uniq(a) { return a.filter(function (c, i) { return c && a.indexOf(c) === i; }); }
+function buttons(el, label, list, cur, set) {
+  el.innerHTML = '<span class="lab">' + label + '</span>' + list.map(function (c) { return '<button aria-pressed="' + (c === cur) + '">' + esc(c) + '</button>'; }).join('');
+  Array.prototype.forEach.call(el.querySelectorAll('button'), function (b) { b.onclick = function () { set(b.textContent); draw(); }; });
+}
 function draw() {
-  grid.innerHTML = DEMOS.filter(function (d) { return pick === 'All' || d.course === pick; }).map(function (d) {
-    return '<a class="card" href="' + esc(d.href) + '"><img src="' + esc(d.img) + '" alt="Screenshot of ' + esc(d.title) + '" loading="lazy"><div class="body"><span class="tags">' + (d.course ? '<span class="course">' + esc(d.course) + '</span>' : '') + '<span class="topic">' + esc(d.topic) + '</span></span><h2>' + esc(d.title) + '</h2><p>' + esc(d.blurb) + '</p></div></a>';
+  grid.innerHTML = DEMOS.filter(function (d) { return (pick === 'All' || d.course === pick) && (tpick === 'All' || (d.tags || []).indexOf(tpick) >= 0); }).map(function (d) {
+    return '<a class="card" href="' + esc(d.href) + '"><img src="' + esc(d.img) + '" alt="Screenshot of ' + esc(d.title) + '" loading="lazy"><div class="body"><span class="tags">' + (d.course ? '<span class="course">' + esc(d.course) + '</span>' : '') + '<span class="topic">' + esc(d.topic) + '</span></span><h2>' + esc(d.title) + '</h2><p>' + esc(d.blurb) + '</p><span class="tags">' + (d.tags || []).map(function (g) { return '<span class="tag">' + esc(g) + '</span>'; }).join('') + '</span></div></a>';
   }).join('');
-  var courses = ['All'].concat(DEMOS.map(function (d) { return d.course; }).filter(function (c, i, a) { return c && a.indexOf(c) === i; }));
+  var courses = ['All'].concat(uniq(DEMOS.map(function (d) { return d.course; })));
   filt.style.display = courses.length > 2 ? '' : 'none';
-  filt.innerHTML = courses.map(function (c) { return '<button aria-pressed="' + (c === pick) + '">' + esc(c) + '</button>'; }).join('');
-  Array.prototype.forEach.call(filt.children, function (b) { b.onclick = function () { pick = b.textContent; draw(); }; });
+  buttons(filt, 'Course', courses, pick, function (v) { pick = v; });
+  var all = []; DEMOS.forEach(function (d) { all = all.concat(d.tags || []); });
+  buttons(tfilt, 'Tag', ['All'].concat(uniq(all).sort()), tpick, function (v) { tpick = v; });
 }
 draw();
 </script>

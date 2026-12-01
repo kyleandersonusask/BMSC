@@ -1,0 +1,15 @@
+# CLAIMS: gfp-to-bfp
+
+| # | Claim | Status | Where |
+|---|---|---|---|
+| C1 | A primer can be designed with a single-nucleotide mismatch (or a small insertion or deletion) and used to amplify a plasmid. The product is then isolated, transformed and studied. | KYLE (L24 s13) | whole demo |
+| C2 | Pfu polymerase is used for critical sequences because it proofreads (3'→5' exonuclease) and makes fewer errors than Taq. | KYLE (L24 s2); TEXTBOOK | scene 3 label |
+| C3 | The GFP chromophore forms from residues 65-67 (Ser/Thr65-Tyr66-Gly67) cyclising inside the β-barrel. | TEXTBOOK (Ormö et al. 1996 Science 273:1392; Tsien 1998 Annu Rev Biochem 67:509) | scene 1 |
+| C4 | Changing Tyr66 to His (Y66H) shifts the fluorescence to blue: excitation about 380 nm, emission about 445-450 nm. The brighter EBFP adds further mutations (e.g. F64L, S65T, Y145F); Y66H alone is the colour switch. | TEXTBOOK (Heim, Prasher & Tsien 1994 PNAS 91:12501) | codon panel, plate |
+| C5 | In EGFP, codons 64-68 read CTG ACC TAC GGC GTG (Leu-Thr-Tyr-Gly-Val, avGFP numbering). Changing TAC to CAC (one T→C base change) gives His66. | TEXTBOOK (EGFP sequence, GenBank U55762); DERIVED (genetic code) | letters, DEMOTEST |
+| C6 | QuikChange-style site-directed mutagenesis uses two complementary primers that both carry the mutation and amplify the whole plasmid. Each new strand runs once round the circle from its primer, leaving a nicked circle. | TEXTBOOK (Stratagene QuikChange; Papworth et al. 1996 Strategies 9:3) | scene 3 |
+| C7 | Plasmid DNA isolated from a dam+ E. coli strain is methylated at GATC (adenine N6). DpnI cuts only methylated (including hemimethylated) GATC, so it destroys the parental template and leaves the unmethylated PCR product. | TEXTBOOK (Lacks & Greenberg 1977 J Mol Biol 114:153; QuikChange manual) | scene 4 |
+| C8 | After transformation, E. coli repairs the nicks, and colonies carry the mutant plasmid. Some parental plasmid can survive, so colonies are screened and the mutation is confirmed by sequencing. | TEXTBOOK | scenes 5-6 |
+| C9 | The colony colours, colony counts, green/blue fractions (DpnI on 5%, off 50%) and the glow dots are stylised for teaching. The plate is drawn under one stylised "UV lamp" where both colonies fluoresce: BFP blue, and GFP green (GFP also has some near-UV excitation; for EGFP this band is weak, so real EGFP colonies look dimmer under near-UV than under blue light). Under white light neither shows its colour. | STYLISED (coordinator ruling 2026-12-01) | plate, card |
+| C10 | The mismatch is carried by the two primers (forward = coding sense, reads CAC; reverse = its reverse complement, reads GTG where the wild-type reads GTA). The parental strands are wild type throughout. Primer flanks are drawn unlettered; the primer length on the ring is stylised. | DERIVED from C5, C6 (QuikChange manual) | beat 2 |
+| C11 | The ring drawing is stylised: the outer parental strand is the coding strand (5'->3' clockwise), the inner is the template (anticlockwise); the new strands are drawn between them, each beside the parental strand it copies. Gene position and GATC sites are not to scale. | STYLISED | stage |

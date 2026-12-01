@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<!-- Parts adapted from Forever AI Components, Copyright (c) 2026 Mr.I, MIT licence (see SOURCES.md) -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assembly PCR: building a gene from oligos</title>
+<meta name="required-ids" content="stage playBtn stepBtn cycleOut oligoDial overlapDial endPrimerToggle gel costPanel genomeSwitch phaseSwitch themeBtn">
+<script type="application/json" id="demo-meta">{"title":"Assembly PCR: building a gene from oligos","course":"BMSC 240 L24","summary":"Cycle by cycle, overlapping oligos that alternate strands are extended from paired 3' ends (no ligase, no starting template) until full-length strands appear; end primers then amplify only the full-length piece, and a gel goes from a smear to one band. A cost panel uses Kyle's polio, SARS-CoV-1 and smallpox figures."}</script>
+<style>
+:root{--bg:#002147;--grid:rgba(141,182,212,.07);--ink:#f2f7fb;--line:#8DB6D4;--panel:#0a2f5c;--top:#7fd3ff;--bot:#f2d37a;--green:#5fd38a;--orange:#ffa94d;--red:#ff6b6b;--muted:#c9dcec;--grey:#8DB6D4;--pol:#ffffff}
+[data-theme="light"]{--bg:#eaf0f7;--grid:rgba(23,74,120,.1);--ink:#0b2238;--line:#1d5580;--panel:#d5e3f1;--top:#0a5ea8;--bot:#8a5a00;--green:#17703c;--orange:#a84f00;--red:#a8231c;--muted:#2e4d6b;--grey:#47698a;--pol:#ffffff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;gap:6px;padding:8px 12px;overflow:hidden;background-color:var(--bg);color:var(--ink);font:18px/1.3 system-ui,"Segoe UI",Arial,sans-serif;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 19px,var(--grid) 19px,var(--grid) 20px),repeating-linear-gradient(90deg,transparent,transparent 19px,var(--grid) 19px,var(--grid) 20px)}
+header{display:flex;align-items:center;gap:10px;flex:0 0 auto;min-height:44px}
+h1{font-size:25px;margin:0;font-weight:700;white-space:nowrap}
+.tag{border:2px solid var(--orange);color:var(--orange);border-radius:6px;padding:1px 8px;font-weight:700;font-size:16px;white-space:nowrap}
+.sp{flex:1}
+#cycleOut{font-size:30px;font-weight:800;color:var(--top);white-space:nowrap}
+main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:10px}
+.box{position:relative;min-height:0;min-width:0;border:2px solid var(--line);border-radius:8px;background:rgba(10,47,92,.35)}
+[data-theme="light"] .box{background:rgba(213,227,241,.5)}
+#stageBox{display:flex;flex-direction:column;overflow:hidden}
+#stageWrap{flex:1 1 auto;min-height:0;position:relative}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+#notice{flex:0 0 auto;margin:0;padding:4px 10px 6px;font-size:19px;line-height:1.25;border-top:2px solid var(--line);min-height:56px}
+#notice b{color:var(--orange)}
+#side{display:flex;flex-direction:column;gap:10px;min-height:0}
+#gelBox{flex:0 0 220px;overflow:hidden}
+#gel{position:absolute;inset:0;width:100%;height:100%;display:block}
+#costPanel{flex:1 1 auto;padding:8px 12px;overflow:hidden}
+#costPanel h2{font-size:19px;margin:0 0 6px}
+#costPanel .big{font-size:32px;font-weight:800;line-height:1.05;margin:4px 0 0;color:var(--top)}
+#costPanel .f{font-size:17px;color:var(--muted);margin:0}
+#costPanel p{margin:3px 0}
+#costPanel .note{font-size:17px;border-top:2px solid var(--line);padding-top:4px;margin-top:6px}
+.seg{display:inline-flex;gap:0;flex-wrap:nowrap}
+.seg button{border-radius:0;margin-left:-2px}
+.seg button:first-child{border-radius:8px 0 0 8px;margin-left:0}
+.seg button:last-child{border-radius:0 8px 8px 0}
+.seg button[aria-pressed="true"]{background:var(--top);color:var(--bg);font-weight:700}
+#genomeSwitch button{font-size:16px;padding:0 8px;min-height:38px}
+#controls{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.dial{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+input[type=range]{width:120px;accent-color:var(--top)}
+output{font-weight:700;min-width:84px}
+button{font:inherit;font-size:18px;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:8px;min-height:42px;padding:0 12px;cursor:pointer;white-space:nowrap}
+#endPrimerToggle[aria-pressed="true"]{background:var(--green);color:var(--bg);font-weight:700}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+svg text{font-family:system-ui,"Segoe UI",Arial,sans-serif;fill:var(--ink)}
+svg .lab{font-size:15px}
+svg .end{font-size:14px;font-weight:700}
+svg .hd{font-size:17px;font-weight:700}
+svg .ph{font-size:20px;font-weight:800;fill:var(--orange)}
+svg .sty{font-size:14px;fill:var(--orange);font-weight:700}
+svg .mut{fill:var(--muted)}
+svg .gT{fill:var(--top)} svg .gB{fill:var(--bot)} svg .gP{fill:var(--green)}
+svg .hT{fill:var(--top);opacity:.45} svg .hB{fill:var(--bot);opacity:.45} svg .hP{fill:var(--green);opacity:.45}
+svg .sT{stroke:var(--top)} svg .sB{stroke:var(--bot)} svg .sP{stroke:var(--green)}
+svg .j3{fill:var(--green);opacity:.28}
+svg .j5{fill:none;stroke:var(--grey);stroke-width:1.5;stroke-dasharray:4 3}
+svg .jhot{fill:var(--green);opacity:.4}
+svg .pol{fill:var(--pol);stroke:#001830;stroke-width:1.5}
+svg .file{fill:none;stroke:var(--line);stroke-width:2}
+svg .gelbg{fill:var(--panel);stroke:var(--line);stroke-width:2}
+svg .well{fill:var(--line)}
+svg .lad{fill:var(--muted)}
+svg .smear{fill:var(--orange)}
+svg .band{fill:var(--green)}
+@media (max-width:767px){
+  body{overflow-y:auto;overflow-x:hidden;height:auto}
+  html{height:auto}
+  header{flex-wrap:wrap}
+  h1{font-size:20px;white-space:normal}
+  main{grid-template-columns:minmax(0,1fr)}
+  #stageWrap{height:200px;flex:0 0 auto}
+  #gelBox{flex:0 0 200px}
+  input[type=range]{width:100px}
+  #controls{gap:8px}
+  .seg button{padding:0 8px;font-size:16px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Assembly PCR: a gene from oligos</h1>
+  <span class="tag">STYLISED</span>
+  <span id="cycleOut" aria-live="polite">Cycle 0 of 12</span>
+  <span class="sp"></span>
+  <div id="phaseSwitch" class="seg" role="group" aria-label="Phase view">
+    <button type="button" data-v="cycle" aria-pressed="true">Cycle by cycle</button>
+    <button type="button" data-v="slow" aria-pressed="false">Slow motion</button>
+  </div>
+  <button id="themeBtn" type="button">Light theme</button>
+  <button id="fsBtn" type="button" title="Full screen (F)">Full screen</button>
+</header>
+<main>
+  <section class="box" id="stageBox">
+    <div id="stageWrap">
+      <svg id="stage" viewBox="0 0 900 470" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Assembly PCR, strand by strand: oligos alternate top and bottom strands; each cycle polymerase extends paired 3' ends across their partners"></svg>
+    </div>
+    <p id="notice" aria-live="polite"></p>
+  </section>
+  <div id="side">
+    <section class="box" id="gelBox">
+      <svg id="gel" viewBox="0 0 300 216" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Gel: tube lane beside a size ladder"></svg>
+    </section>
+    <section class="box" id="costPanel" aria-live="polite">
+      <div id="genomeSwitch" class="seg" role="group" aria-label="Genome for the cost panel">
+        <button type="button" data-g="polio" aria-pressed="true">Polio</button>
+        <button type="button" data-g="sars" aria-pressed="false">SARS-CoV-1</button>
+        <button type="button" data-g="pox" aria-pressed="false">Smallpox</button>
+      </div>
+      <p id="gName" style="margin-top:6px">Polio, about 7.5 kb</p>
+      <p class="big"><span id="gOligos">150</span> oligos</p>
+      <p class="f" id="gCountF">7,500 nt / (70 - 20) nt per oligo</p>
+      <p class="big" id="gCost">$2,100</p>
+      <p class="f" id="gCostF">150 x 70 nt x $0.20 a base</p>
+      <p>Slide: <b id="gSlide">about $2,000</b></p>
+      <p class="note">From computer data to DNA. Gene-synthesis orders are screened, e.g. against a blacklist (BLiSS).</p>
+    </section>
+  </div>
+</main>
+<section id="controls">
+  <button id="playBtn" type="button">Play (Space)</button>
+  <button id="stepBtn" type="button">Step (&rarr;)</button>
+  <button id="resetBtn" type="button">Reset (R)</button>
+  <label class="dial">Oligos <input id="oligoDial" type="range" min="4" max="12" step="2" value="8" aria-label="Number of oligos (even)"> <output id="oligoOut" for="oligoDial">8 oligos</output></label>
+  <label class="dial">Overlap <input id="overlapDial" type="range" min="15" max="25" step="1" value="20" aria-label="Overlap length in nucleotides"> <output id="overlapOut" for="overlapDial">20 nt</output></label>
+  <button id="endPrimerToggle" type="button" aria-pressed="false">End primers: off</button>
+</section>
+
+<script>
+(function(){
+'use strict';
+var OL = 70, PRICE = 0.20, MAXC = 12, S0 = 0.10;   // oligo length (nt); $ per base; cycles shown; stylised full-length share at assembly
+var X0 = 92, X1 = 868;                              // gene axis in stage units
+var GEN = {
+  polio: {nt: 7500, name: 'Polio, about 7.5 kb', slide: 'about $2,000'},
+  sars:  {nt: 30000, name: 'SARS-CoV-1, about 30 kb', slide: 'about $9,000'},
+  pox:   {nt: 200000, name: 'Smallpox, about 200 kb', slide: 'about $55,000'}
+};
+var reduced = false;
+try { reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+
+/* ================= model (pure; DEMOTEST uses these) ================= */
+function oligoCount(G, L, O) { if (L === undefined) L = OL; if (O === undefined) O = 20; return Math.ceil(G / (L - O)); }
+function cost(G, L, O, price) { if (L === undefined) L = OL; if (O === undefined) O = 20; if (price === undefined) price = PRICE; return oligoCount(G, L, O) * L * price; }
+function cyclesToFull(n) { var k = 0; while ((1 << k) < n) k++; return k; }      // ceil(log2 n), ideal pairing
+function geneNt(n, O) { return n * (OL - O) + O; }
+// oligo i covers [i*s, i*s+70) in gene coordinates; even i = top strand (5' left, 3' right), odd i = bottom (3' left, 5' right)
+// a strand is {t:'T'|'B', a, b}: top's 3' end is b, bottom's 3' end is a.
+function oligos(n, O) { var s = OL - O, out = []; for (var i = 0; i < n; i++) out.push({t: i % 2 ? 'B' : 'T', a: i * s, b: i * s + OL}); return out; }
+// every pairing allowed, reagents unlimited: one cycle = melt, anneal any top/bottom pair overlapping >= O nt, extend each paired 3' end along its partner
+var simCache = {};
+function simulate(n, O) {
+  var key = n + ':' + O; if (simCache[key]) return simCache[key];
+  var have = {}, list = [], hist = [], events = [];
+  function add(x) { var k = x.t + x.a + ',' + x.b; if (!have[k]) { have[k] = 1; list.push(x); } }
+  oligos(n, O).forEach(add);
+  hist.push(list.slice());
+  for (var c = 1; c <= MAXC; c++) {
+    var tops = list.filter(function (x) { return x.t === 'T'; }), bots = list.filter(function (x) { return x.t === 'B'; }), made = [];
+    for (var i = 0; i < tops.length; i++) for (var j = 0; j < bots.length; j++) {
+      var T = tops[i], B = bots[j], ov = Math.min(T.b, B.b) - Math.max(T.a, B.a);
+      if (ov < O) continue;
+      if (B.a < T.b && T.b < B.b) { made.push({t: 'T', a: T.a, b: B.b}); events.push({c: c, s: T, from: T.b, to: B.b, tpl: B}); }
+      if (T.a < B.a && B.a < T.b) { made.push({t: 'B', a: T.a, b: B.b}); events.push({c: c, s: B, from: B.a, to: T.a, tpl: T}); }
+    }
+    made.forEach(add);
+    hist.push(list.slice());
+  }
+  return (simCache[key] = {hist: hist, events: events, G: geneNt(n, O)});
+}
+function hasFull(spList, G) { return spList.some(function (x) { return x.a === 0 && x.b === G; }); }
+// ideal pairing (stylised): at cycle k each piece spans 2^k oligos
+function blocksAt(n, k) { var w = Math.min(1 << k, n), out = []; for (var a = 0; a < n; a += w) out.push({i: a, j: Math.min(a + w, n) - 1}); return out; }
+function span(blk, O) { var s = OL - O; return [blk.i * s, blk.j * s + OL]; }
+// full-length share: STYLISED. 10% at assembly; each end-primer cycle doubles full-length copies, partials do not grow
+function fullFrac(m) { var g = S0 * Math.pow(2, m); return g / (g + 1 - S0); }
+function fmt(x) { return String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+/* ================= DEMOTEST ================= */
+window.DEMOTEST = function () {
+  var checks = [];
+  function chk(name, got, want, ok) { checks.push({name: name, ok: !!ok, got: got, want: want}); }
+  function near(x, y) { return Math.abs(x - y) <= 0.05 * y; }
+  chk('cyclesToFull(8) = 3', cyclesToFull(8), 3, cyclesToFull(8) === 3);
+  chk('cyclesToFull(12) = 4', cyclesToFull(12), 4, cyclesToFull(12) === 4);
+  chk('oligoCount(7500,70,20) = 150', oligoCount(7500, 70, 20), 150, oligoCount(7500, 70, 20) === 150);
+  chk('cost(7500) ~ $2100', cost(7500), 2100, near(cost(7500), 2100));
+  chk('oligoCount(30000) = 600', oligoCount(30000), 600, oligoCount(30000) === 600);
+  chk('cost(30000) ~ $8400', cost(30000), 8400, near(cost(30000), 8400));
+  chk('oligoCount(200000) = 4000', oligoCount(200000), 4000, oligoCount(200000) === 4000);
+  chk('cost(200000) ~ $56000', cost(200000), 56000, near(cost(200000), 56000));
+  var rise = true; for (var m = 0; m < MAXC; m++) if (!(fullFrac(m + 1) > fullFrac(m))) rise = false;
+  chk('after end primers the full-length share rises every cycle', rise, true, rise);
+  // strand direction, checked on every extension the full simulation makes (n even 4..12, overlap 15..25)
+  var bad = 0, cyc1Bad = 0, cyc2Miss = 0, fullBad = [], idealBad = 0, nEv = 0;
+  for (var n = 4; n <= 12; n += 2) for (var O = 15; O <= 25; O += 5) {
+    var sim = simulate(n, O), s = OL - O, K = cyclesToFull(n);
+    sim.events.forEach(function (e) {
+      nEv++;
+      var x = e.s, T = e.tpl, top = x.t === 'T';
+      var from3 = top ? x.b : x.a;                                   // the strand's own 3' end
+      var covers = top ? (T.a < e.from && T.b >= e.to) : (T.a <= e.to && T.b > e.from);
+      var paired = T.a < from3 && from3 < T.b;                       // 3' end lies on the template
+      if (e.from !== from3 || T.t === x.t || !covers || !paired || (top ? e.to <= e.from : e.to >= e.from)) bad++;
+      // junction at the 3' end: top 3' ends sit at the right edge of overlap b, bottom 3' ends at its left edge
+      if (e.c === 1) { var b = top ? (e.from - OL) / s + 1 : e.from / s; if (b % 2 !== 1) cyc1Bad++; }
+    });
+    for (var jb = 2; jb <= n - 2; jb += 2) {                          // 5'-5' junctions get 3' ends in cycle 2
+      var ok2 = sim.events.some(function (e) { return e.c === 2 && e.s.t === 'T' && e.from === (jb - 1) * s + OL; });
+      if (!ok2) cyc2Miss++;
+    }
+    var first = -1; for (var c = 0; c <= MAXC; c++) if (first < 0 && hasFull(sim.hist[c], sim.G)) first = c;
+    if (first !== K) fullBad.push(n + '/' + O + ':' + first);
+    for (var k = 1; k <= K; k++) {                                     // each drawn ideal join is a real extension
+      var bl = blocksAt(n, k - 1);
+      for (var q = 0; q + 1 < bl.length; q += 2) {
+        var P = span(bl[q], O), Q = span(bl[q + 1], O);
+        var geomOK = bl[q].i % 2 === 0 && bl[q + 1].j % 2 === 1 && Q[0] < P[1] && P[1] <= Q[1] && P[0] <= Q[0];
+        var inSim = sim.events.some(function (e) { return e.c === k && e.s.t === 'T' && e.s.a === P[0] && e.from === P[1] && e.to === Q[1]; }) &&
+                    sim.events.some(function (e) { return e.c === k && e.s.t === 'B' && e.s.b === Q[1] && e.from === Q[0] && e.to === P[0]; });
+        if (!geomOK || !inSim) idealBad++;
+      }
+    }
+  }
+  chk('every extension starts at the strand\'s own paired 3\' end and copies the template under it', bad + ' bad of ' + nEv, 0, bad === 0 && nEv > 0);
+  chk('cycle 1 extends only at 3\'-3\' junctions (odd); 5\'-5\' junctions wait', cyc1Bad, 0, cyc1Bad === 0);
+  chk('in cycle 2 extended 3\' ends reach every 5\'-5\' junction', cyc2Miss, 0, cyc2Miss === 0);
+  chk('full length first appears at ceil(log2 n) cycles in the full simulation', fullBad.join(' ') || 'all', 'all', fullBad.length === 0);
+  chk('each drawn ideal join is an extension the simulation makes that cycle', idealBad, 0, idealBad === 0);
+  var odd = simulate(5, 20), oddFull = hasFull(odd.hist[MAXC], odd.G);
+  chk('odd oligo count (5): no full length ever (why the dial steps by 2)', oddFull, false, !oddFull);
+  var d = document.getElementById('oligoDial');
+  chk('oligo dial 4-12 in steps of 2', d.min + '-' + d.max + '/' + d.step, '4-12/2', d.min === '4' && d.max === '12' && d.step === '2');
+  var ok = checks.every(function (x) { return x.ok; });
+  return {ok: ok, checks: checks};
+};
+
+/* ================= state ================= */
+var st = {n: 8, O: 20, prog: 0, slow: false, endOn: false, m: 0, primerFrom: -1, playing: false, genome: 'polio', tw: null, raf: 0, timer: 0};
+function $(id) { return document.getElementById(id); }
+function T(x, y, anchor, cls, txt) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + anchor + '" class="' + cls + '">' + txt + '</text>'; }
+function R(x1, x2, y, h, cls, extra) { var a = Math.min(x1, x2), w = Math.abs(x2 - x1); return w < 0.3 ? '' : '<rect x="' + a.toFixed(1) + '" y="' + (y - h / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h + '" class="' + cls + '"' + (extra || '') + '/>'; }
+function ease(t) { return t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t); }
+// a strand from its 5' end x5 to its 3' tip x3; the part from xs to x3 is new DNA (hatched); arrowhead at 3'
+function strand(x5, xs, x3, y, g, opt) {
+  opt = opt || {};
+  var d = x3 >= x5 ? 1 : -1, s = '';
+  s += R(x5, xs, y, 7, 'g' + g);
+  s += R(xs, x3, y, 7, 'h' + g, ' stroke-width="0"');
+  if (Math.abs(x3 - xs) > 1) for (var hx = xs; d * (x3 - hx) > 3; hx += d * 7) s += '<line x1="' + hx.toFixed(1) + '" y1="' + (y + 3.5) + '" x2="' + (hx + d * 4).toFixed(1) + '" y2="' + (y - 3.5) + '" class="s' + g + '" stroke-width="2"/>';
+  s += '<polygon points="' + (x3 + d * 9).toFixed(1) + ',' + y + ' ' + x3.toFixed(1) + ',' + (y - 7) + ' ' + x3.toFixed(1) + ',' + (y + 7) + '" class="g' + g + '"/>';
+  if (!opt.nolab) {
+    s += T(x5 - d * 4, y + 5, d > 0 ? 'end' : 'start', 'end', "5'");
+    s += T(x3 + d * 11, y + 5, d > 0 ? 'start' : 'end', 'end', "3'");
+  }
+  if (opt.pol) s += '<circle cx="' + (x3 + d * 2).toFixed(1) + '" cy="' + y + '" r="7" class="pol"/>';
+  return s;
+}
+
+/* ================= drawing ================= */
+var ROW0 = 84, ROWH = 64, ROW1 = 136;
+function phaseOf(p) {
+  var c = Math.floor(p + 1e-9), u = p - c;
+  if (u < 1e-6) return {done: c, cur: c, name: 'idle', t: 1};
+  if (u <= 1 / 3 + 1e-6) return {done: c, cur: c + 1, name: 'melt', t: u * 3};
+  if (u <= 2 / 3 + 1e-6) return {done: c, cur: c + 1, name: 'anneal', t: (u - 1 / 3) * 3};
+  return {done: c, cur: c + 1, name: 'extend', t: (u - 2 / 3) * 3};
+}
+function drawStage() {
+  var n = st.n, O = st.O, s = OL - O, G = geneNt(n, O), K = cyclesToFull(n), ph = phaseOf(st.prog);
+  function X(nt) { return X0 + nt * (X1 - X0) / G; }
+  var out = '';
+  out += T(8, 20, 'start', 'hd', 'Target gene: ' + G + ' nt, only a computer file (no template DNA in the tube)');
+  out += '<rect class="file" x="' + X0 + '" y="30" width="' + (X1 - X0) + '" height="14"/>';
+  out += T(8, 42, 'start', 'lab mut', 'file');
+  // row 0: the oligos, with junction bands (green: two 3' ends meet; grey dashed: two 5' ends meet)
+  out += T(8, ROW0 + 4, 'start', 'hd', 'oligos');
+  for (var b = 1; b < n; b++) {
+    var xa = X(b * s), xb = X((b - 1) * s + OL);
+    out += b % 2 ? R(xa, xb, ROW0 + 8, 44, 'j3') : '<rect class="j5" x="' + xa.toFixed(1) + '" y="' + (ROW0 - 14) + '" width="' + (xb - xa).toFixed(1) + '" height="44"/>';
+  }
+  var sepAll = 0;
+  if (ph.name === 'melt') sepAll = ease(ph.t); else if (ph.name === 'anneal' || ph.name === 'extend') sepAll = 1;
+  var src = Math.min(ph.cur - 1, K);                     // the row whose strands melt and become this cycle's pieces
+  var roomy = X(s - O) - X(0) >= 46;                    // room for 5'/3' labels between neighbouring oligos
+  oligos(n, O).forEach(function (o, i) {
+    var top = o.t === 'T', off = (src === 0 ? sepAll * 6 : 0) * (top ? -1 : 1);
+    var y = (top ? ROW0 : ROW0 + 16) + off, opt = {nolab: !(roomy || i < 2 || i >= n - 2)};
+    out += top ? strand(X(o.a), X(o.b), X(o.b), y, 'T', opt) : strand(X(o.b), X(o.a), X(o.a), y, 'B', opt);
+  });
+  out += T(X1, ROW0 + 44, 'end', 'lab', 'arrowhead = 3\' end · <tspan class="gP" style="font-weight:700">green</tspan>: 3\' ends meet, extended in cycle 1 · <tspan style="font-weight:700">dashed</tspan>: 5\' ends meet, join later');
+  // cycle rows (ideal pairing, stylised)
+  for (var k = 1; k <= K; k++) {
+    var yk = ROW1 + (k - 1) * ROWH, show = k <= ph.done || (k === ph.cur && (ph.name === 'anneal' || ph.name === 'extend'));
+    if (!show) continue;
+    var slide = 0, e = 1, live = false;
+    if (k === ph.cur && ph.name === 'anneal') { slide = 1 - ease(ph.t); e = 0; live = true; }
+    if (k === ph.cur && ph.name === 'extend') { e = ease(ph.t); live = true; }
+    var w = Math.min(1 << k, n);
+    out += T(8, yk + 22, 'start', 'hd', 'cycle ' + k);
+    out += T(8, yk + 40, 'start', 'lab mut', w + ' oligos');
+    var prev = blocksAt(n, k - 1), sepK = (src === k && ph.cur > k) ? sepAll * 5 : 0;
+    for (var q = 0, dj = 0; q < prev.length; q += 2, dj++) {
+      var yT = yk + 12 + (dj % 2) * 30, yB = yT + 14;
+      var P = span(prev[q], O);
+      if (q + 1 >= prev.length) {                         // a piece with no partner this cycle waits
+        out += strand(X(P[0]), X(P[1]), X(P[1]), yT - sepK, 'T', {nolab: false});
+        out += strand(X(P[1]), X(P[0]), X(P[0]), yB + sepK, 'B');
+        out += T(X(P[0]) - 32, yT + 12, 'end', 'lab mut', 'no partner yet: waits');
+        continue;
+      }
+      var Q = span(prev[q + 1], O);
+      out += R(X(Q[0]), X(P[1]), (yT + yB) / 2, 30, live ? 'jhot' : 'j3');
+      var dy = slide * 16;
+      var tTip = X(P[1] + e * (Q[1] - P[1])), bTip = X(Q[0] - e * (Q[0] - P[0]));
+      var pol = live && ph.name === 'extend' && e < 0.999;
+      out += strand(X(P[0]), X(P[1]), tTip, yT - dy - sepK, 'T', {pol: pol});
+      out += strand(X(Q[1]), X(Q[0]), bTip, yB + dy + sepK, 'B', {pol: pol});
+    }
+  }
+  // end primers row
+  var yP = ROW1 + 4 * ROWH + 2;
+  var primerLive = st.endOn && ph.cur > K && (ph.name === 'anneal' || ph.name === 'extend') && ph.cur > st.primerFrom;
+  if (st.endOn && ph.done >= K) {
+    out += T(8, yP + 6, 'start', 'hd', 'end');
+    out += T(8, yP + 24, 'start', 'hd', 'primers');
+    var pl = Math.min(22, G * 0.06), pe = 1, pd = 0;
+    if (primerLive && ph.name === 'anneal') { pe = 0; pd = (1 - ease(ph.t)) * 10; }
+    if (primerLive && ph.name === 'extend') pe = ease(ph.t);
+    if (st.m === 0 && !primerLive) {
+      out += strand(X(0), X(G), X(G), yP, 'T');
+      out += strand(X(G), X(0), X(0), yP + 14, 'B');
+      out += T(X1, yP + 36, 'end', 'lab', 'full-length duplex: the only strands with BOTH end-primer sites');
+    } else {
+      // copy 1: top template, new bottom strand from the reverse primer (bound at the top strand's 3' end)
+      out += strand(X(0), X(G), X(G), yP - 6, 'T');
+      out += strand(X(G), X(G - pl), X(G - pl - pe * (G - pl)), yP + 8 + pd, 'P', {pol: primerLive && pe < 0.999 && pe > 0});
+      // copy 2: new top strand from the forward primer (bound at the bottom strand's 3' end), bottom template
+      out += strand(X(0), X(pl), X(pl + pe * (G - pl)), yP + 28 - pd, 'P', {pol: primerLive && pe < 0.999 && pe > 0});
+      out += strand(X(G), X(0), X(0), yP + 42, 'B');
+    }
+  }
+  // phase label and stylised notes
+  var lab = '';
+  if (ph.name !== 'idle') {
+    var verb = {melt: 'MELT: strands separate', anneal: 'ANNEAL: overlaps pair', extend: "EXTEND: polymerase fills from each paired 3' end"}[ph.name];
+    lab = 'Cycle ' + ph.cur + ' · ' + verb;
+  } else if (reduced) lab = 'Still frame: ' + (st.endOn && st.m > 0 ? 'after end primers (' + st.m + ' cycles)' : 'cycle ' + ph.done);
+  if (lab) out += T(X1, 66, 'end', 'ph', lab);
+  if (ph.done >= 1 || ph.cur >= 1) out += T(X1 + 20, 464, 'end', 'sty', 'STYLISED: ideal pairing, one join per piece shown; real tubes also make other partial joins');
+  $('stage').innerHTML = out;
+}
+
+function drawGel() {
+  var n = st.n, O = st.O, sim = simulate(n, O), ph = phaseOf(st.prog), c = Math.min(ph.done, MAXC), K = cyclesToFull(n);
+  var sp = sim.hist[c], G = sim.G, full = hasFull(sp, G);
+  var f = full ? (st.endOn ? fullFrac(st.m) : S0) : 0;
+  var lo = Math.log(50), hi = Math.log(1000);
+  function Y(len) { return 34 + (hi - Math.log(len)) / (hi - lo) * 150; }
+  var o = '<rect class="gelbg" x="58" y="10" width="236" height="190" rx="6"/>';
+  o += T(12, 22, 'start', 'lab', 'nt');
+  o += '<rect class="well" x="74" y="20" width="56" height="7"/><rect class="well" x="168" y="20" width="96" height="7"/>';
+  o += T(102, 216, 'middle', 'lab mut', 'ladder') + T(216, 216, 'middle', 'lab mut', 'tube');
+  [100, 200, 300, 500, 1000].forEach(function (L) { o += '<rect class="lad" x="78" y="' + (Y(L) - 1.5).toFixed(1) + '" width="48" height="3"/>' + T(52, Y(L) + 5, 'end', 'lab', String(L)); });
+  var lens = {}; sp.forEach(function (x) { if (!(x.a === 0 && x.b === G)) lens[x.b - x.a] = 1; });
+  var partOp = full ? 0.85 * (1 - f) / (1 - S0) : 0.85; partOp = Math.max(0.06, Math.min(0.85, partOp));
+  o += '<g opacity="' + partOp.toFixed(2) + '">';
+  Object.keys(lens).forEach(function (L) { o += '<rect class="smear" x="172" y="' + (Y(+L) - 3).toFixed(1) + '" width="88" height="6" rx="2"/>'; });
+  o += '</g>';
+  if (full) { var h = 4 + 8 * f; o += '<rect class="band" x="168" y="' + (Y(G) - h / 2).toFixed(1) + '" width="96" height="' + h.toFixed(1) + '" rx="2"/>'; o += T(270, Y(G) + 5, 'start', 'lab', 'full'); }
+  o += T(176, 196, 'middle', 'sty', 'full length ' + Math.round(f * 100) + '% (stylised)');
+  $('gel').innerHTML = o;
+}
+
+function drawCost() {
+  var g = GEN[st.genome], cnt = oligoCount(g.nt, 70, 20), cs = cost(g.nt, 70, 20, PRICE);
+  $('gName').textContent = g.name;
+  $('gOligos').textContent = fmt(cnt);
+  $('gCountF').textContent = fmt(g.nt) + ' nt / (70 - 20) nt per oligo';
+  $('gCost').textContent = '$' + fmt(cs);
+  $('gCostF').textContent = fmt(cnt) + ' x 70 nt x $0.20 a base';
+  $('gSlide').textContent = g.slide;
+  Array.prototype.forEach.call($('genomeSwitch').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-g') === st.genome)); });
+}
+
+function noticeText() {
+  var n = st.n, K = cyclesToFull(n), ph = phaseOf(st.prog), c = ph.done;
+  if (ph.name === 'melt') return ph.cur === 1 ? 'Heat: every strand is single, ready to pair.' : 'Heat separates every duplex into single strands.';
+  if (ph.name === 'anneal') return 'Cooling: strands pair through their ' + st.O + ' nt overlaps. Only pairs whose <b>3\' ends</b> lie on a partner can be extended.';
+  if (ph.name === 'extend') return ph.cur > K ? (st.endOn ? 'Each end primer is extended from its 3\' end: one full-length duplex becomes two.' : 'No new joins: full length is made, partial products remain.') : 'Polymerase copies the partner from each paired 3\' end (hatched = new DNA). <b>No ligase.</b>';
+  if (c === 0) return 'Oligos alternate top and bottom strands and overlap by ' + st.O + ' nt. At <b>green</b> junctions two 3\' ends meet; at <b>dashed</b> ones two 5\' ends meet, so nothing can extend there yet.';
+  if (c === 1) return 'Pieces of 2 oligos. Their new 3\' ends now reach the dashed junctions, so those join next cycle.';
+  if (c < K) return 'Pieces of ' + Math.min(1 << c, n) + ' oligos: length roughly doubles each cycle (ideal). Full length at cycle ' + K + ' = ceil(log2 ' + n + ').';
+  if (!st.endOn) return 'Full length after ' + K + ' cycles, among many partial products (the gel smear). Turn on end primers.';
+  if (st.m === 0) return 'End primers bind only the two ends, so only full-length strands can be copied end to end.';
+  return 'Only full-length strands carry both primer sites, so only they double each cycle: the smear becomes one band.';
+}
+
+function render() {
+  var ph = phaseOf(st.prog);
+  $('cycleOut').textContent = 'Cycle ' + (ph.name === 'idle' ? ph.done : ph.cur) + ' of ' + MAXC;
+  $('oligoOut').textContent = st.n + ' oligos';
+  $('overlapOut').textContent = st.O + ' nt';
+  $('endPrimerToggle').textContent = 'End primers: ' + (st.endOn ? 'on' : 'off');
+  $('endPrimerToggle').setAttribute('aria-pressed', String(st.endOn));
+  $('playBtn').textContent = st.playing ? 'Pause (Space)' : 'Play (Space)';
+  Array.prototype.forEach.call($('phaseSwitch').children, function (b) { b.setAttribute('aria-pressed', String((b.getAttribute('data-v') === 'slow') === st.slow)); });
+  $('notice').innerHTML = noticeText();
+  drawStage(); drawGel(); drawCost();
+}
+
+/* ================= motion ================= */
+function landed(p) {               // a whole cycle has just finished
+  if (Math.abs(p - Math.round(p)) > 1e-6) return;
+  var c = Math.round(p);
+  if (st.endOn && c > cyclesToFull(st.n) && c > st.primerFrom) st.m++;
+}
+function step() {
+  if (st.tw) { finishTween(); }
+  var p = st.prog;
+  if (p >= MAXC - 1e-6) { stop(); return false; }
+  var target = st.slow ? Math.round((p + 1 / 3) * 3) / 3 : Math.floor(p + 1e-6) + 1;
+  if (target > MAXC) target = MAXC;
+  if (reduced) { st.prog = target; landed(target); render(); return true; }
+  st.tw = {from: p, to: target, t0: performance.now(), dur: st.slow ? 1300 : 1700};
+  if (!st.raf) st.raf = requestAnimationFrame(tick);
+  return true;
+}
+function finishTween() { var tw = st.tw; st.tw = null; st.prog = tw.to; landed(tw.to); render(); }
+function tick(now) {
+  st.raf = 0;
+  if (!st.tw) return;
+  var u = Math.max(0, Math.min(1, (now - st.tw.t0) / st.tw.dur));   // a frame stamp can predate the step
+  if (u >= 1) { finishTween(); if (st.playing) st.timer = setTimeout(playNext, st.slow ? 500 : 350); return; }
+  st.prog = st.tw.from + (st.tw.to - st.tw.from) * u;
+  render();
+  st.raf = requestAnimationFrame(tick);
+}
+function playNext() { st.timer = 0; if (!st.playing) return; if (!step()) return; if (reduced) st.timer = setTimeout(playNext, 2500); }
+function play() { if (st.prog >= MAXC - 1e-6) reset(); st.playing = true; render(); if (!st.tw) playNext(); }
+function stop() { st.playing = false; clearTimeout(st.timer); st.timer = 0; render(); }
+function reset() {
+  stop(); if (st.raf) cancelAnimationFrame(st.raf); st.raf = 0; st.tw = null;
+  st.prog = 0; st.m = 0; st.primerFrom = st.endOn ? 0 : -1; render();
+}
+
+/* ================= wiring ================= */
+$('playBtn').addEventListener('click', function () { st.playing ? stop() : play(); });
+$('stepBtn').addEventListener('click', function () { stop(); step(); });
+$('resetBtn').addEventListener('click', reset);
+$('oligoDial').addEventListener('input', function () { st.n = +this.value; reset(); });
+$('overlapDial').addEventListener('input', function () { st.O = +this.value; reset(); });
+$('endPrimerToggle').addEventListener('click', function () {
+  st.endOn = !st.endOn;
+  st.primerFrom = st.endOn ? Math.floor(st.prog + 1e-6) : -1;   // primers act from the next whole cycle
+  if (!st.endOn) st.m = 0;
+  render();
+});
+Array.prototype.forEach.call($('phaseSwitch').children, function (b) { b.addEventListener('click', function () {
+  var slow = b.getAttribute('data-v') === 'slow';
+  if (slow !== st.slow) { if (st.tw) finishTween(); if (!slow) { var p = st.prog; if (Math.abs(p - Math.round(p)) > 1e-6) { st.prog = Math.ceil(p); landed(st.prog); } } st.slow = slow; }
+  render();
+}); });
+Array.prototype.forEach.call($('genomeSwitch').children, function (b) { b.addEventListener('click', function () { st.genome = b.getAttribute('data-g'); drawCost(); }); });
+$('themeBtn').addEventListener('click', function () {
+  var h = document.documentElement, light = h.getAttribute('data-theme') !== 'light';
+  h.setAttribute('data-theme', light ? 'light' : 'dark'); this.textContent = light ? 'Dark theme' : 'Light theme';
+});
+function fullscreen() { try { var r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
+$('fsBtn').addEventListener('click', fullscreen);
+document.addEventListener('keydown', function (e) {
+  var tg = e.target, tag = tg && tg.tagName;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === ' ' || e.key === 'Spacebar') { if (tag === 'BUTTON') return; e.preventDefault(); st.playing ? stop() : play(); }
+  else if (e.key === 'ArrowRight') { if (tag === 'INPUT') return; e.preventDefault(); stop(); step(); }
+  else if (e.key === 'r' || e.key === 'R') reset();
+  else if (e.key === 'f' || e.key === 'F') fullscreen();
+});
+render();
+// test hook for probes (not used by the page): jump to a state without animation
+window.APCR = {set: function (o) { stop(); if (st.raf) cancelAnimationFrame(st.raf); st.raf = 0; st.tw = null;
+  if (o.n) { st.n = o.n; $('oligoDial').value = o.n; } if (o.O) { st.O = o.O; $('overlapDial').value = o.O; }
+  st.endOn = !!o.endOn; st.primerFrom = st.endOn ? (o.primerFrom || 0) : -1; st.m = o.m || 0; st.prog = o.prog || 0; render(); return phaseOf(st.prog); }};
+})();
+</script>
+<!-- parts: blueprint/02-gear-schematic.html (blueprint palette tokens and grid background, via take 3) -->
+</body>
+</html>
