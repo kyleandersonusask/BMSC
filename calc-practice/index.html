@@ -270,7 +270,7 @@ function finalizePart(p){
     const dv=Math.abs(m.v-p.ans);
     if(dv<=1e-9*Math.max(1,Math.abs(p.ans)))continue;
     if(dv<=Math.max(near,3*mistTol(m.v,p)))return false;
-    const dup=kept.find(k=>Math.abs(k.v-m.v)<=Math.max(mistTol(k.v,p),mistTol(m.v,p)));
+    const dup=kept.find(k=>Math.abs(k.v-m.v)<=mistTol(k.v,p)+mistTol(m.v,p));
     if(dup){if(dup.why.indexOf(m.why)<0)dup.why+=' (Another error gives the same number: '+m.why+')';continue;}
     kept.push({v:m.v,why:m.why});
   }
@@ -1192,12 +1192,44 @@ def({id:'kav',mod:'M6',name:'Size exclusion: column volume and Kav',src:'Module 
     mistakes:[{v:Ve/Vt,why:'Subtract Vo from both Ve and Vt: Kav = (Ve − Vo) ÷ (Vt − Vo).'},{v:(Ve-Vo)/Vt,why:'Subtract Vo from Vt in the denominator too.'},{v:(Ve-0.37*Math.PI*D*D*h)/(Math.PI*D*D*h*0.63),why:'Use the radius (diameter ÷ 2) when calculating Vt.'}]}]};
 }});
 
-def({id:'kavfrac',mod:'M6',name:'Size exclusion: which fraction will the protein be in?',src:'Module 6: Partition Coefficient; Lab 6 (Ve = fraction number × fraction volume)',gen(r){
+def({id:'kavfrac',mod:'M6',name:'Size exclusion: Kav ↔ fraction number',src:'L15: Ve, Vo & Vt to Calculate Partition Coefficient; Lab 6 (Ve = fraction number × fraction volume)',gen(r){
+  const v=r.pick(['tofrac','tofrac','fromfrac','fromfrac','column']);
+  if(v!=='column'){
+    const Vt=r.step(10,60,1),Vo=clean(Number((Vt*r.step(0.30,0.45,0.01)).toFixed(1))),f=r.pick([0.5,1,1,2,2.5,3,5]);
+    if(Vt/f<6||Vt/f>60)return null;
+    const fs=fx(f,1),conv=`You collect ${fs} mL fractions: fraction 1 is the first ${fs} mL to come off the column, fraction 2 the next ${fs} mL, and so on.`;
+    const head=`<p>A size exclusion column has V<sub>t</sub> = ${gv(Vt)} mL and V<sub>o</sub> = ${fx(Vo,1)} mL. `;
+    if(v==='tofrac'){
+      const K=r.step(0.10,0.90,0.05),Ve=Vo+K*(Vt-Vo),q=Ve/f,fr=q-Math.floor(q);
+      if(fr<0.05||fr>0.95)return null;
+      const N=Math.ceil(q);
+      return{p:{v:v,Vt:Vt,Vo:Vo,K:K,f:f},passage:head+`You want to isolate a protein with K<sub>av</sub> = ${fx(K,2)}. ${conv}</p>`,
+       parts:[{q:'Calculate the elution volume V<sub>e</sub> of the protein',unit:'mL',fmt:DP(2),ans:Ve,steps:[
+         `Rearrange K<sub>av</sub> = (V<sub>e</sub> − V<sub>o</sub>) ÷ (V<sub>t</sub> − V<sub>o</sub>): V<sub>e</sub> = V<sub>o</sub> + K<sub>av</sub> × (V<sub>t</sub> − V<sub>o</sub>)`,
+         `V<sub>e</sub> = ${fx(Vo,1)} + ${fx(K,2)} × (${gv(Vt)} − ${fx(Vo,1)}) = ${fx(Vo,1)} + ${fx(K,2)} × ${n4(Vt-Vo)} = ${n4(Ve)} mL`],
+        mistakes:[{v:K*Vt,why:'Kav is measured from Vo: Ve = Vo + Kav × (Vt − Vo), not Kav × Vt.'},{v:Vo+K*Vt,why:'Multiply Kav by (Vt − Vo), the volume inside the beads, not by Vt.'},{v:K*(Vt-Vo),why:'Add Vo: the protein cannot come out before the void volume has passed. Ve = Vo + Kav × (Vt − Vo).'}]},
+        {q:'Which fraction should contain the protein? Give the fraction number',unit:'',fmt:INT,ans:N,steps:[
+         `${n4(Ve)} mL ÷ ${fs} mL per fraction = ${n4(q)}`,
+         `Fraction ${N} collects from ${gv(clean((N-1)*f))} to ${gv(clean(N*f))} mL, which includes ${n4(Ve)} mL, so the protein is in fraction ${N}.`],
+        mistakes:[{v:N-1,why:`Fraction ${N-1} ends at ${gv(clean((N-1)*f))} mL, before the protein elutes. Round up.`},{v:N+1,why:`Fraction ${N+1} starts at ${gv(clean(N*f))} mL, after the protein elutes.`}]}]};
+    }
+    const lo=Math.floor(Vo/f)+1,hi=Math.ceil(Vt/f)-1;if(hi<lo)return null;
+    const n=r.int(lo,hi),Ve=clean(n*f),K=(Ve-Vo)/(Vt-Vo);if(K<0.05||K>0.95)return null;
+    const Vs=clean((n-1)*f);
+    return{p:{v:v,Vt:Vt,Vo:Vo,f:f,n:n},passage:head+`${conv} Your protein peaks in fraction ${n}. As in Lab 6, take V<sub>e</sub> = fraction number × fraction volume.</p>`,
+     parts:[{q:'Calculate the elution volume V<sub>e</sub>',unit:'mL',fmt:DP(1),ans:Ve,steps:[`V<sub>e</sub> = fraction number × fraction volume = ${n} × ${fs} mL = ${gv(Ve)} mL`],
+       mistakes:[{v:Vs,why:`That is where fraction ${n} starts. Lab 6 uses Ve = fraction number × fraction volume.`}]},
+      {q:'Calculate the partition coefficient K<sub>av</sub> of the protein',unit:'',fmt:DP(2),tolAbs:0.01,ans:K,steps:[
+       `K<sub>av</sub> = (V<sub>e</sub> − V<sub>o</sub>) ÷ (V<sub>t</sub> − V<sub>o</sub>) = (${gv(Ve)} − ${fx(Vo,1)}) ÷ (${gv(Vt)} − ${fx(Vo,1)}) = ${n4(Ve-Vo)} ÷ ${n4(Vt-Vo)} = ${n4(K)}`,
+       'K<sub>av</sub> = 0 means the protein is too large to enter the beads; K<sub>av</sub> = 1 means it is small enough to use the whole bead volume.'],
+       mistakes:[{v:Ve/Vt,why:'Subtract Vo from both Ve and Vt: Kav = (Ve − Vo) ÷ (Vt − Vo).'},{v:(Ve-Vo)/Vt,why:'Subtract Vo from Vt in the denominator too.'},{v:(Vt-Vo)/(Ve-Vo),why:'The ratio is upside down; Kav is between 0 and 1.'},
+        {v:(Vs-Vo)/(Vt-Vo),why:'Use Ve = fraction number × fraction volume (the end of that fraction), as in Lab 6.'}]}]};
+  }
   const D=r.pick([1.0,1.5,2.0]),h=r.step(10.0,30.0,0.5),vr=r.pick([{t:'Take V<sub>o</sub> ≈ 0.37 × V<sub>t</sub> (as in Lab 6).',fo:0.37},{t:'The beads take up 80% of the packed column volume, so V<sub>o</sub> (the liquid outside the beads) is 20% of V<sub>t</sub>.',fo:0.20},{t:'The beads take up 65% of the packed column volume, so V<sub>o</sub> (the liquid outside the beads) is 35% of V<sub>t</sub>.',fo:0.35}]);
   const K=r.step(0.20,0.80,0.05),f=r.pick([0.5,1.0,2.0]),Vt=Math.PI*Math.pow(D/2,2)*h,Vo=vr.fo*Vt,Ve=Vo+K*(Vt-Vo),q=Ve/f,fr=q-Math.floor(q);
   if(fr<0.05||fr>0.95)return null;
   const N=Math.ceil(q);
-  return{p:{D:D,h:h,fo:vr.fo,K:K,f:f},passage:`<p>${colText(D,h)} ${vr.t} You want to isolate a protein with K<sub>av</sub> = ${fx(K,2)}. You collect ${fx(f,1)} mL fractions: fraction 1 is the first ${fx(f,1)} mL to come off the column, fraction 2 the next ${fx(f,1)} mL, and so on.</p>`,
+  return{p:{v:'column',D:D,h:h,fo:vr.fo,K:K,f:f},passage:`<p>${colText(D,h)} ${vr.t} You want to isolate a protein with K<sub>av</sub> = ${fx(K,2)}. You collect ${fx(f,1)} mL fractions: fraction 1 is the first ${fx(f,1)} mL to come off the column, fraction 2 the next ${fx(f,1)} mL, and so on.</p>`,
    parts:[{q:'Calculate the elution volume V<sub>e</sub> of the protein',unit:'mL',fmt:DP(2),ans:Ve,steps:[
      `V<sub>t</sub> = πr<sup>2</sup>h = π × (${gv(clean(D/2))} cm)<sup>2</sup> × ${fx(h,1)} cm = ${n4(Vt)} mL`,`V<sub>o</sub> = ${gv(vr.fo)} × ${n4(Vt)} = ${n4(Vo)} mL`,
      `Rearrange K<sub>av</sub> = (V<sub>e</sub> − V<sub>o</sub>) ÷ (V<sub>t</sub> − V<sub>o</sub>): V<sub>e</sub> = V<sub>o</sub> + K<sub>av</sub>(V<sub>t</sub> − V<sub>o</sub>)`,
@@ -1342,17 +1374,18 @@ function primer(r){
   return null;
 }
 function tmOf(s){const at=(s.match(/[AT]/g)||[]).length,gc=(s.match(/[GC]/g)||[]).length;return{at:at,gc:gc,tm:2*at+4*gc,A:(s.match(/A/g)||[]).length,T:(s.match(/T/g)||[]).length,G:(s.match(/G/g)||[]).length,C:(s.match(/C/g)||[]).length};}
-def({id:'tm',mod:'M10',name:'Primer Tm and extension time',src:'Module 10: Tm & Annealing Temperature; Cycle Temps and Times; Lab 10',gen(r){
-  const f=primer(r),rv=primer(r);if(!f||!rv)return null;
-  const a=tmOf(f),b=tmOf(rv),P=r.step(200,4000,50),ext=P/1000;
-  const pm=(s,o,lab)=>({q:`Calculate the T<sub>m</sub> of the ${lab} primer`,unit:'°C',fmt:INT,ans:o.tm,steps:[
-    `Count the bases in ${s}: A = ${o.A}, T = ${o.T}, G = ${o.G}, C = ${o.C} (${s.length} nt)`,`T<sub>m</sub> = 2 °C × (A+T) + 4 °C × (G+C) = 2 × ${o.at} + 4 × ${o.gc} = ${2*o.at} + ${4*o.gc} = ${o.tm} °C`],
-    mistakes:[{v:4*o.at+2*o.gc,why:'G·C pairs (3 hydrogen bonds) count 4 °C each; A·T pairs count 2 °C each. You swapped them.'},{v:2*s.length,why:'Only A and T count 2 °C; G and C count 4 °C each.'},{v:4*s.length,why:'Only G and C count 4 °C; A and T count 2 °C each.'}]});
-  const diff=Math.abs(a.tm-b.tm);
-  const pc=pm(rv,b,'reverse');pc.steps.push(`The two T<sub>m</sub> values differ by ${diff} °C (${diff<=2?'within':'more than'} the 2 °C design rule). Annealing is first tested about 5 °C below T<sub>m</sub> (the Lab 10 manual says 3–5 °C below).`);
-  return{p:{f:f,rv:rv,P:P},passage:`<p>A primer pair amplifies ${art(P)} ${gv(P)} bp product.</p><p>Forward primer: 5′-<span class="seq">${f}</span>-3′<br>Reverse primer: 5′-<span class="seq">${rv}</span>-3′</p>`,
-   parts:[pm(f,a,'forward'),pc,{q:'Calculate the extension time per cycle, using 1 minute per kb of product',unit:'min',fmt:DP(2),ans:ext,steps:[`${gv(P)} bp = ${gv(clean(P/1000))} kb, so extension = ${gv(clean(P/1000))} min (${n4(ext*60)} s) per cycle at 72 °C`],
-     mistakes:[{v:ext*60,why:'That is in seconds. The question asks for minutes.'},{v:P/100,why:'1 kb = 1000 bp, so divide bp by 1000.'}]}]};
+def({id:'tm',mod:'M10',name:'Primer Tm and annealing temperature',src:'L22-L23: Tm & Annealing Temperature (Tm = 2 °C(A+T) + 4 °C(G+C); annealing first tested 5 °C below Tm)',gen(r){
+  const s=primer(r);if(!s)return null;
+  const o=tmOf(s),an=o.tm-5;if(o.tm<50||o.tm>70)return null;
+  return{p:{f:s},passage:`<p>A PCR primer has the sequence 5′-<span class="seq">${s}</span>-3′ (${s.length} nt).</p>`,
+   parts:[{q:'Calculate the T<sub>m</sub> of this primer',unit:'°C',fmt:INT,ans:o.tm,steps:[
+     `Count the bases: A = ${o.A}, T = ${o.T}, G = ${o.G}, C = ${o.C}, so A + T = ${o.at} and G + C = ${o.gc}`,
+     `T<sub>m</sub> = 2 °C × (A+T) + 4 °C × (G+C) = 2 × ${o.at} + 4 × ${o.gc} = ${2*o.at} + ${4*o.gc} = ${o.tm} °C`],
+    mistakes:[{v:4*o.at+2*o.gc,why:'G and C count 4 °C each; A and T count 2 °C each. You swapped them.'},{v:2*s.length,why:'Only A and T count 2 °C; G and C count 4 °C each.'},{v:4*s.length,why:'Only G and C count 4 °C; A and T count 2 °C each.'}]},
+   {q:'Calculate the annealing temperature you would test first',unit:'°C',fmt:INT,ans:an,steps:[
+     `Annealing is first tested 5 °C below the T<sub>m</sub>: ${o.tm} − 5 = ${an} °C`,
+     'If that does not work well, a gradient thermocycler can test a range of annealing temperatures at once.'],
+    mistakes:[{v:o.tm+5,why:'Annealing is tested below the Tm (Tm − 5 °C), not above it.'},{v:o.tm,why:'Start 5 °C below the Tm, not at the Tm.'},{v:4*o.at+2*o.gc-5,why:'The 5 °C step is right, but check the Tm: G and C count 4 °C each; A and T count 2 °C each.'}]}]};
 }});
 
 function makeQuestion(id,seed){
