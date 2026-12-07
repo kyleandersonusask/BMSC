@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="application/json" id="demo-meta">{"title":"Which way round? Insert orientation from a digest","course":"BMSC 240","summary":"Single-enzyme cloning: EcoRI leaves the same sticky ends on vector and insert, so the insert ligates in either way (plus empty vector and unstable multi-fragment concatemers). A second enzyme cutting once in the vector and off-centre in the insert reads the orientation on a gel; a dead-centre site or re-cutting with EcoRI cannot. Bands are colour-coded vector vs insert."}</script>
+<title>Which way round? Reading insert orientation from a digest</title>
+<!--
+  Universal Visuals demo: orientation-digest (2026-12-04).
+  Look inspired by the Style - Forever set (Lamplight Capacity Orbit palette, The Great Gate of the Spiritual rays,
+  Many Views of One Step, Kaleidoscope Mandala rings). No code copied from the set; everything here is written new.
+  The plasmid maps and gel are schematic: no bases are drawn.
+-->
+<style>
+:root{
+  --gvec:#6FA8FF;--gins:#F2C230;--glab:#E8EDF5;
+  --font:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+}
+[data-theme=dark]{
+  --bg:#0E1630;--panel:#16224A;--line:#2B3D71;--ink:#FFF6D6;--muted:#A9B4D6;
+  --vec:#6FA8FF;--ins:#F2C230;--eco:#E8893A;--bam:#E86AA6;--good:#7BE0A0;--bad:#FF7A7A;
+  --gel:#141A22;--gelband:#F4F7FF;--well:#05080c;
+}
+[data-theme=light]{
+  --bg:#DCE3F2;--panel:#F4F6FC;--line:#B3C2E0;--ink:#1A2340;--muted:#4A5578;
+  --vec:#2457B8;--ins:#B07C00;--eco:#B8501A;--bam:#B0306E;--good:#1F7A45;--bad:#B3261E;
+  --gel:#1B222C;--gelband:#F4F7FF;--well:#05080c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--font)}
+body{display:grid;grid-template-rows:auto 1fr auto;height:100vh;overflow:hidden}
+header{display:flex;align-items:center;gap:.6rem;min-width:0;padding:.5rem 1rem;border-bottom:1px solid var(--line)}
+h1{font-size:1.35rem;margin:0;font-weight:650;white-space:nowrap}
+h1 small{font-weight:400;color:var(--muted);font-size:.95rem;margin-left:.5rem}
+.steps{display:flex;gap:.25rem;margin-left:auto}
+.steps button{white-space:nowrap;font:inherit;font-size:1rem;padding:.35rem .8rem;border-radius:999px;border:1px solid var(--line);
+  background:transparent;color:var(--muted);cursor:pointer}
+.steps button[aria-pressed=true]{background:var(--ins);color:#1a1300;border-color:var(--ins);font-weight:650}
+.hbtn{white-space:nowrap;font:inherit;font-size:.95rem;padding:.35rem .7rem;border-radius:.5rem;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:.75rem;padding:.6rem 1rem;min-height:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:.8rem;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.panel h2{font-size:1.05rem;margin:.5rem .8rem .2rem;font-weight:600;color:var(--muted)}
+.panel h2 b{color:var(--ink)}
+svg{display:block;width:100%;flex:1;min-height:0}
+#picker{display:flex;gap:.3rem;padding:.1rem .6rem .3rem;flex-wrap:wrap}
+#picker button{font:inherit;font-size:.9rem;padding:.2rem .55rem;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:.3rem}
+#picker button[aria-pressed=true]{border-color:var(--ins);box-shadow:0 0 0 2px var(--ins) inset}
+#picker svg{width:22px;height:22px;flex:none}
+footer{display:flex;flex-direction:column;gap:.35rem;padding:.5rem 1rem .6rem;border-top:1px solid var(--line);align-items:center}
+.ctrls{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;align-items:center;font-size:1rem}
+.ctrls label{display:flex;align-items:center;gap:.4rem;cursor:pointer}
+.ctrls fieldset{border:0;padding:0;margin:0;display:flex;gap:.6rem;align-items:center}
+.ctrls legend{float:left;margin-right:.4rem;color:var(--muted)}
+input[type=range]{width:12rem;accent-color:var(--bam)}
+input[type=radio],input[type=checkbox]{accent-color:var(--ins);width:1.05rem;height:1.05rem}
+output{font-variant-numeric:tabular-nums;font-weight:650;min-width:4.5rem;display:inline-block}
+#say{font-size:1.15rem;line-height:1.35;margin:0;min-height:2.7em}
+#say b{color:var(--ins)}
+.k{font-size:.8rem;color:var(--muted)}
+.chip-v{color:var(--vec);font-weight:700}.chip-i{color:var(--ins);font-weight:700}
+.eco{color:var(--eco);font-weight:700}.bam{color:var(--bam);font-weight:700}
+:focus-visible{outline:3px solid var(--ins);outline-offset:2px}
+.lane{cursor:pointer}
+@media (max-width:1400px){h1 small{display:none}}
+@media (max-width:1300px){.steps button{padding:.3rem .55rem;font-size:.92rem}.hbtn{padding:.3rem .5rem}}
+@media (max-height:780px){h1{font-size:1.15rem}#say{font-size:1.02rem}.panel h2{font-size:.95rem;margin-top:.3rem}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Which way round did the insert go in?<small>one enzyme to clone, a second to check</small></h1>
+  <div class="steps" role="group" aria-label="Steps">
+    <button data-step="0">1 Cut</button>
+    <button data-step="1">2 Ligate</button>
+    <button data-step="2">3 Digest both</button>
+    <button data-step="3">4 Run the gel</button>
+  </div>
+  <button class="hbtn" id="play" title="Play or pause (Space)">Play</button>
+  <button class="hbtn" id="stepb" title="Next step (Right arrow)">Step ▶</button>
+  <button class="hbtn" id="reset" title="Reset (R)">Reset</button>
+  <button class="hbtn" id="theme" title="Light or dark (L)">Light</button>
+  <button class="hbtn" id="full" title="Full screen (F)">⛶</button>
+</header>
+
+<main>
+  <section class="panel" aria-label="Plasmid view">
+    <h2 id="leftTitle"></h2>
+    <svg id="map" viewBox="0 0 640 470" aria-label="Plasmid map"></svg>
+  </section>
+  <section class="panel" aria-label="Gel">
+    <h2 id="gelTitle"></h2>
+    <svg id="gel" viewBox="0 0 560 520" aria-label="Agarose gel"></svg>
+  </section>
+</main>
+
+<footer>
+  <div class="ctrls">
+    <fieldset>
+      <legend>Check digest</legend>
+      <label><input type="radio" name="dig" value="BamHI" checked> <span class="bam">BamHI</span> (vector + insert)</label>
+      <label><input type="radio" name="dig" value="EcoRI"> <span class="eco">EcoRI</span> (cloning enzyme)</label>
+    </fieldset>
+    <label>Insert's BamHI site
+      <input type="range" id="x" min="50" max="950" step="50" value="200" aria-describedby="xout">
+      <output id="xout"></output></label>
+    <button class="hbtn" id="centre">Dead centre</button>
+    <button class="hbtn" id="offc">Off centre</button>
+    <label><input type="checkbox" id="colour" checked> Colour overlay</label>
+  </div>
+  <p id="say" aria-live="polite"></p>
+</footer>
+
+<script>
+"use strict";
+/* ---------- the model (bp) ---------- */
+var V = 4000, I = 1000, A = 1000;   // vector, insert, BamHI in vector A bp clockwise from the EcoRI site (stylised map)
+var S = { step:0, x:200, dig:"BamHI", conc:false, colour:true, sel:"F", playing:false, gelT:0, cutT:0, ligT:0 };
+var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* Constructs: segments in order round the circle. dir +1 = insert's BamHI site x bp from the junction it enters first. */
+var C = [
+  { id:"E", lane:"Empty",  name:"Empty (recircularized)", short:"Empty", segs:[{k:"V"}] , ligate:"vector closes on itself" },
+  { id:"F", lane:"1 →",  name:"Insert, orientation 1 →", short:"Orient. 1 →", segs:[{k:"V"},{k:"I",d:1}] , ligate:"one insert, →" },
+  { id:"R", lane:"2 ←",  name:"Insert, orientation 2 ←", short:"Orient. 2 ←", segs:[{k:"V"},{k:"I",d:-1}], ligate:"one insert, ←" },
+  { id:"FF", name:"Two inserts → → (tandem)", short:"Concatemer → →", segs:[{k:"V"},{k:"I",d:1},{k:"I",d:1}], conc:1, ligate:"two inserts, head to tail" },
+  { id:"RR", name:"Two inserts ← ← (tandem)", short:"← ←", segs:[{k:"V"},{k:"I",d:-1},{k:"I",d:-1}], conc:1, ligate:"head to tail" },
+  { id:"FR", name:"Two inserts → ← (inverted)", short:"→ ←", segs:[{k:"V"},{k:"I",d:1},{k:"I",d:-1}], conc:1, ligate:"head to head" },
+  { id:"RF", name:"Two inserts ← → (inverted)", short:"← →", segs:[{k:"V"},{k:"I",d:-1},{k:"I",d:1}], conc:1, ligate:"tail to tail" },
+  { id:"VV", name:"Vector dimer", short:"V + V", segs:[{k:"V"},{k:"V"}], conc:1, ligate:"two vectors join" }
+];
+var byId = {}; C.forEach(function(c){ byId[c.id]=c; });
+
+function segLen(s){ return s.k==="V" ? V : I; }
+function total(c){ return c.segs.reduce(function(t,s){ return t+segLen(s); },0); }
+/* Cut positions (bp from the first segment's start) for an enzyme. */
+function sites(c, enz){
+  var out=[], p=0;
+  c.segs.forEach(function(s){
+    if(enz==="EcoRI") out.push(p);                       // every junction is a regenerated EcoRI site
+    else if(s.k==="V") out.push(p+A);
+    else out.push(p + (s.d>0 ? S.x : I-S.x));
+    p+=segLen(s);
+  });
+  return out.sort(function(a,b){return a-b;});
+}
+/* What a stretch [a,b) of the circle is made of: [{k,len}] */
+function makeup(c, a, b){
+  var L=total(c), parts=[], len=b-a; if(len<=0) len+=L;
+  var pos=a, left=len;
+  while(left>0){
+    var q=((pos%L)+L)%L, p=0, j=0;
+    for(j=0;j<c.segs.length;j++){ var sl=segLen(c.segs[j]); if(q<p+sl) break; p+=sl; }
+    var take=Math.min(left, p+segLen(c.segs[j])-q);
+    var k=c.segs[j].k, dd=c.segs[j].d||0;
+    if(parts.length && parts[parts.length-1].k===k && parts[parts.length-1].d===dd) parts[parts.length-1].len+=take; else parts.push({k:k,len:take,d:dd});
+    pos+=take; left-=take;
+  }
+  return parts;
+}
+function digest(c, enz){
+  var L=total(c), st=sites(c,enz), fr=[];
+  for(var i=0;i<st.length;i++){
+    var a=st[i], b=(i+1<st.length)?st[i+1]:st[0]+L, len=b-a;
+    if(len<=0) continue;
+    fr.push({a:a, b:b, len:len, parts:makeup(c,a,b%L)});
+  }
+  return fr;
+}
+/* Self-test: every lane sums to the plasmid size (V + n*I), and each fragment's makeup sums to its length. */
+function selfTest(){
+  var bad=[];
+  [50,200,500,800,950].forEach(function(x){
+    var keep=S.x; S.x=x;
+    C.forEach(function(c){ ["BamHI","EcoRI"].forEach(function(e){
+      var f=digest(c,e), sum=f.reduce(function(t,g){return t+g.len;},0);
+      if(sum!==total(c)) bad.push(c.id+" "+e+" x="+x+" sum "+sum);
+      f.forEach(function(g){ var s=g.parts.reduce(function(t,p){return t+p.len;},0); if(s!==g.len) bad.push(c.id+" parts"); });
+    }); });
+    S.x=keep;
+  });
+  if(bad.length){ console.error("orientation-digest self-test FAILED", bad); }
+  window.__selfTest = bad;
+  return bad;
+}
+
+/* ---------- drawing helpers ---------- */
+var NS="http://www.w3.org/2000/svg";
+function el(tag, attrs, parent){ var e=document.createElementNS(NS,tag); for(var k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+function txt(parent, x, y, s, attrs){ var t=el("text", Object.assign({x:x,y:y,fill:"var(--ink)","font-size":16,"text-anchor":"middle","font-family":"inherit"}, attrs||{}), parent); t.textContent=s; return t; }
+function polar(cx,cy,r,ang){ return [cx+r*Math.cos(ang), cy+r*Math.sin(ang)]; }
+function arc(cx,cy,r,a0,a1){
+  var p0=polar(cx,cy,r,a0), p1=polar(cx,cy,r,a1), big=(a1-a0)%(2*Math.PI)>Math.PI?1:0;
+  if(a1-a0>=2*Math.PI-1e-6){ var pm=polar(cx,cy,r,a0+Math.PI); return "M"+p0+" A"+r+" "+r+" 0 1 1 "+pm+" A"+r+" "+r+" 0 1 1 "+p0; }
+  return "M"+p0[0]+" "+p0[1]+" A"+r+" "+r+" 0 "+big+" 1 "+p1[0]+" "+p1[1];
+}
+function kb(bp){ return (bp/1000).toFixed(bp%100===0?1:2)+" kb"; }
+function col(k){ return k==="V" ? "var(--vec)" : "var(--ins)"; }
+/* Angle of bp position on a construct, with the inserts centred at the top. */
+function angler(c){
+  var L=total(c), ins=c.segs.filter(function(s){return s.k==="I";}).length*I;
+  var off = ins ? (c.segs[0].k==="V" ? V + ins/2 : 0) : (c.id==="VV" ? V : 0);
+  return function(p){ return -Math.PI/2 + 2*Math.PI*(p-off)/L; };
+}
+/* Chevron showing which way an insert reads. */
+function chevron(g,cx,cy,r,am,d,w){
+  var pt=polar(cx,cy,r,am), dir=d>0?1:-1, t=am+Math.PI/2*dir, sz=w*0.9;
+  var b1=polar(pt[0],pt[1],sz,t+Math.PI-0.6), b2=polar(pt[0],pt[1],sz,t+Math.PI+0.6), tip=polar(pt[0],pt[1],sz*0.9,t);
+  el("path",{d:"M"+b1+" L"+tip+" L"+b2,stroke:"var(--bg)","stroke-width":Math.max(2,w/4),fill:"none","stroke-linejoin":"round"},g);
+}
+/* Draw a plasmid ring: segments, direction arrows on inserts, optional sites and explode. */
+function ring(g, c, cx, cy, r, o){
+  o=o||{}; var w=o.w||10, ang=angler(c), L=total(c), p=0;
+  if(o.explode && o.frags){
+    o.frags.forEach(function(f){
+      var mid=ang((f.a+f.b)/2), d=o.explodeFn?o.explodeFn(f):o.explode, ox=d*Math.cos(mid), oy=d*Math.sin(mid), q=f.a;
+      var gap=0.025*o.gapScale;
+      f.parts.forEach(function(pt,i){
+        var a0=ang(q)+(i===0?gap:0), a1=ang(q+pt.len)-(i===f.parts.length-1?gap:0);
+        el("path",{d:arc(cx+ox,cy+oy,r,a0,a1),stroke:col(pt.k),"stroke-width":w,fill:"none","stroke-linecap":"butt"},g);
+        if(pt.k==="I") chevron(g,cx+ox,cy+oy,r,(ang(q)+ang(q+pt.len))/2,pt.d,w);
+        q+=pt.len;
+      });
+      if(o.labels){
+        var lp=polar(cx+ox,cy+oy,r+(o.labelOut||34),mid);
+        txt(g,lp[0],lp[1]+6,kb(f.len),{"font-size":o.fs||20,"font-weight":700});
+      }
+    });
+    return;
+  }
+  c.segs.forEach(function(s){
+    var len=segLen(s), a0=ang(p), a1=ang(p+len);
+    el("path",{d:arc(cx,cy,r,a0,a1),stroke:col(s.k),"stroke-width":w,fill:"none"},g);
+    if(s.k==="I" && o.arrows!==false) chevron(g,cx,cy,r,ang(p+len/2),s.d,w);
+    p+=len;
+  });
+  if(o.sites){
+    ["EcoRI","BamHI"].forEach(function(e){
+      if(o.only && o.only!==e) return;
+      sites(c,e).forEach(function(sp){
+        var a=ang(sp), p1=polar(cx,cy,r-w*1.4,a), p2=polar(cx,cy,r+w*1.4,a);
+        el("line",{x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1],stroke:e==="EcoRI"?"var(--eco)":"var(--bam)","stroke-width":o.tick||3},g);
+      });
+    });
+  }
+}
+
+/* ---------- left panel ---------- */
+var map=document.getElementById("map");
+function drawMap(){
+  while(map.firstChild) map.removeChild(map.firstChild);
+  var lt=document.getElementById("leftTitle");
+  if(S.step===0) drawCut(lt);
+  else if(S.step===1) drawLigate(lt);
+  else drawDigest(lt);
+}
+function ease(u){ u=Math.max(0,Math.min(1,u)); return u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2; }
+/* Step 1: the double strand, the staggered cut, and the sticky ends it leaves. */
+function drawCut(lt){
+  lt.innerHTML="<b>1 Cut both with EcoRI.</b> Each strand is cut at a different spot, leaving sticky ends.";
+  var g=el("g",{},map), t=S.cutT, cx=160, cy=262, r=118, top=-Math.PI/2;
+  var gap=0.2*ease((t-0.25)/0.75), dl=0.12*Math.min(1,t*3);   // halves part; the overhang appears with the cut
+  var ro=r+9, ri=r-9, TW=2*Math.PI;
+  // base-pair rungs on the paired part
+  for(var a=top+gap+dl+0.05;a<top+TW-gap-dl-0.03;a+=0.075){ var p1=polar(cx,cy,ri,a), p2=polar(cx,cy,ro,a);
+    el("line",{x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1],stroke:"var(--vec)","stroke-width":1.5,opacity:0.45},g); }
+  // outer strand (5'->3' clockwise) and inner strand (runs the other way)
+  el("path",{d:arc(cx,cy,ro,top+gap+dl,top+TW-gap-dl),stroke:"var(--vec)","stroke-width":5,fill:"none"},g);
+  el("path",{d:arc(cx,cy,ri,top+gap+dl,top+TW-gap-dl),stroke:"var(--vec)","stroke-width":5,fill:"none"},g);
+  if(t>0){
+    el("path",{d:arc(cx,cy,ro,top+gap,top+gap+dl),stroke:"var(--eco)","stroke-width":5,fill:"none"},g);      // outer strand overhang
+    el("path",{d:arc(cx,cy,ri,top+TW-gap-dl,top+TW-gap),stroke:"var(--eco)","stroke-width":5,fill:"none"},g); // inner strand overhang
+  }
+  if(t>0.5){
+    var e1=polar(cx,cy,ro+18,top+gap+dl/2), e2=polar(cx,cy,ri-16,top+TW-gap-dl/2);
+    txt(g,e1[0]+16,e1[1],"AATT",{fill:"var(--eco)","font-size":14,"font-weight":700});
+    txt(g,e2[0]-8,e2[1]+18,"AATT",{fill:"var(--eco)","font-size":14,"font-weight":700});
+  }
+  txt(g,cx,cy-10,"vector",{"font-size":22,fill:"var(--vec)","font-weight":700});
+  txt(g,cx,cy+14,t>0.5?"4.0 kb, now linear":"4.0 kb circle",{"font-size":16,fill:"var(--muted)"});
+  txt(g,cx,cy+r+38,"outer strand 5′→3′ clockwise;",{"font-size":14,fill:"var(--muted)"});
+  txt(g,cx,cy+r+56,"inner strand runs the other way",{"font-size":14,fill:"var(--muted)"});
+  var ab=top+TW*A/V, pb1=polar(cx,cy,ri-6,ab), pb2=polar(cx,cy,ro+6,ab);
+  el("line",{x1:pb1[0],y1:pb1[1],x2:pb2[0],y2:pb2[1],stroke:"var(--bam)","stroke-width":4},g);
+  txt(g,pb2[0]+28,pb2[1]+5,"BamHI",{fill:"var(--bam)","font-size":14,"font-weight":700});
+
+  // zoom on the site: G^AATTC on the top strand, CTTAA^G on the bottom (written 3'->5')
+  var sx=352, sy=86, dx=25, T="ACGAATTCTG", B="TGCTTAAGAC", sh=26*ease(t);
+  txt(g,sx+dx*4.5,sy-36,"Zoom on the EcoRI site",{"font-size":16,"font-weight":700});
+  txt(g,sx-30-sh,sy+6,"5′",{"font-size":14,fill:"var(--muted)"}); txt(g,sx+dx*9+30+sh,sy+6,"3′",{"font-size":14,fill:"var(--muted)"});
+  txt(g,sx-30-sh,sy+42,"3′",{"font-size":14,fill:"var(--muted)"}); txt(g,sx+dx*9+30+sh,sy+42,"5′",{"font-size":14,fill:"var(--muted)"});
+  for(var i=0;i<10;i++){
+    var tl=i<=2, bl=i<=6, xt=sx+dx*i+(tl?-sh:sh), xb=sx+dx*i+(bl?-sh:sh);
+    var over=i>=3&&i<=6, site=i>=2&&i<=7;
+    var c1=over&&t>0.3?"var(--eco)":(site?"var(--ink)":"var(--muted)");
+    txt(g,xt,sy+6,T[i],{"font-size":22,"font-weight":site?700:400,fill:c1,"font-family":"Consolas,monospace"});
+    txt(g,xb,sy+42,B[i],{"font-size":22,"font-weight":site?700:400,fill:c1,"font-family":"Consolas,monospace"});
+    var op=over?Math.max(0,1-t*2.5):0.6;
+    if(op>0) el("line",{x1:xt,y1:sy+12,x2:xb,y2:sy+24,stroke:"var(--muted)","stroke-width":2,opacity:op},g);
+  }
+  if(t<0.6){ var zx1=sx+dx*2.5, zx2=sx+dx*6.5;
+    el("path",{d:"M"+zx1+" "+(sy-16)+" L"+zx1+" "+(sy+18)+" L"+zx2+" "+(sy+18)+" L"+zx2+" "+(sy+50),stroke:"var(--eco)","stroke-width":3,fill:"none","stroke-dasharray":"5 4",opacity:1-t/0.6},g); }
+  txt(g,sx+dx*4.5,sy+80,t<0.4?"EcoRI cuts between G and A on each strand":"Each end keeps a single-stranded 5′ AATT",{"font-size":15});
+  txt(g,sx+dx*4.5,sy+100,t<0.4?"(dashed line: a staggered cut)":"overhang: a sticky end that can pair again",{"font-size":15,fill:t<0.4?"var(--muted)":"var(--eco)"});
+
+  // the insert, cut out the same way, and its flipped twin
+  dsInsert(g,470,300,1,1);
+  txt(g,470,268,"insert 1.0 kb (both ends EcoRI)",{"font-size":16,"font-weight":600});
+  dsInsert(g,470,388,-1,0.6);
+  txt(g,470,356,"flipped end over end: same ends",{"font-size":16,"font-weight":600,opacity:0.85});
+  txt(g,470,438,"so it can join the vector either way round",{"font-size":15,fill:"var(--muted)"});
+}
+function dsInsert(g,cx,cy,d,op){
+  var w=200, ov=18, x0=cx-w/2, x1=cx+w/2, gg=el("g",{opacity:op,transform:d<0?"rotate(180 "+cx+" "+cy+")":""},g), t=S.cutT;
+  for(var x=x0+6;x<x1;x+=9) el("line",{x1:x,y1:cy-5,x2:x,y2:cy+5,stroke:"var(--ins)","stroke-width":1.5,opacity:0.5},gg);
+  el("rect",{x:x0,y:cy-9,width:w,height:5,fill:"var(--ins)"},gg);             // top strand
+  el("rect",{x:x0,y:cy+4,width:w,height:5,fill:"var(--ins)"},gg);             // bottom strand
+  el("rect",{x:x0-ov,y:cy-9,width:ov,height:5,fill:"var(--eco)"},gg);         // top strand 5' AATT overhang (left end)
+  el("rect",{x:x1,y:cy+4,width:ov,height:5,fill:"var(--eco)"},gg);            // bottom strand 5' AATT overhang (right end)
+  var xs=x0+w*S.x/I; el("line",{x1:xs,y1:cy-15,x2:xs,y2:cy+15,stroke:"var(--bam)","stroke-width":4},gg);
+  for(var k=0;k<3;k++){ var ax=x0+45+k*55; el("path",{d:"M"+(ax-6)+" "+(cy-24)+" L"+(ax+6)+" "+(cy-19)+" L"+(ax-6)+" "+(cy-14),stroke:"var(--ins)","stroke-width":2.5,fill:"none"},gg); }
+  // flipped end over end, the overhangs land in the same places, so the labels are drawn unrotated
+  if(t>0.5){ txt(g,x0-ov/2,cy-14,"AATT",{"font-size":11,fill:"var(--eco)","font-weight":700,opacity:op}); txt(g,x1+ov/2,cy+22,"AATT",{"font-size":11,fill:"var(--eco)","font-weight":700,opacity:op}); }
+}
+/* Step 2: the pieces drift together, the sticky ends pair, ligase seals each junction. */
+function drawLigate(lt){
+  lt.innerHTML="<b>2 Ligate.</b> Pieces meet at random; sticky ends pair, then ligase seals them.";
+  var g=el("g",{},map), t=S.ligT, cx=320, cy=232;
+  el("ellipse",{cx:cx,cy:cy,rx:250,ry:182,fill:"none",stroke:"var(--line)","stroke-width":1.5,"stroke-dasharray":"4 6"},g);
+  for(var i=0;i<16;i++){ var a=i*Math.PI/8, p1=polar(cx,cy,46,a), p2=polar(cx,cy,60,a);
+    el("line",{x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1],stroke:"var(--ins)","stroke-width":2,opacity:0.3+0.5*Math.max(0,(t-0.6)/0.4)},g); }
+  el("circle",{cx:cx,cy:cy,r:40,fill:"var(--bg)",stroke:"var(--ins)","stroke-width":2},g);
+  txt(g,cx,cy-2,"ligase",{"font-size":17,"font-weight":700});
+  txt(g,cx,cy+16,t<0.6?"ends pairing":"sealing",{"font-size":12,fill:"var(--muted)"});
+  var spots={E:[320,92],F:[510,218],R:[130,218]};
+  Object.keys(spots).forEach(function(id){ assemble(g,byId[id],spots[id][0],spots[id][1],40,t); });
+  // multi-fragment concatemers, as one general group (no specific double-insert clone)
+  el("rect",{x:92,y:330,width:226,height:122,rx:14,fill:"none",stroke:"var(--line)","stroke-width":1.5,"stroke-dasharray":"5 5"},g);
+  [["FF",140],["VV",205],["FR",270]].forEach(function(m){ assemble(g,byId[m[0]],m[1],366,18,t,true); });
+  txt(g,205,412,"multi-fragment concatemers",{"font-size":15,"font-weight":650});
+  txt(g,205,429,"more than one insert or vector:",{"font-size":12,fill:"var(--muted)"});
+  txt(g,205,444,"usually unstable once transformed",{"font-size":12,fill:"var(--muted)"});
+  // the insert closing on itself: forms, but has no origin, so no colonies
+  var ix=440, iy=378, a1=ease(t/0.6), gp=(1-a1)*0.9, ig=el("g",{},g);
+  el("path",{d:arc(ix,iy,22,-Math.PI/2+gp,1.5*Math.PI-gp),stroke:"var(--ins)","stroke-width":8,fill:"none"},ig);
+  if(t>0.6) spark(ig,ix,iy-22,(t-0.6)/0.4);
+  if(t>0.85) el("line",{x1:ix-28,y1:iy-28,x2:ix+28,y2:iy+28,stroke:"var(--bad)","stroke-width":3},ig);
+  txt(ig,ix,iy+46,"insert circle",{"font-size":15,"font-weight":650});
+  txt(ig,ix,iy+62,"no ori: no colony",{"font-size":12,fill:"var(--muted)"});
+}
+function spark(g,x,y,u){ el("circle",{cx:x,cy:y,r:4+12*u,fill:"none",stroke:"var(--good)","stroke-width":3,opacity:Math.max(0,1-u)},g); el("circle",{cx:x,cy:y,r:3.5,fill:"var(--good)",opacity:Math.min(1,u*3)},g); }
+function assemble(g,c,x,y,r,t,small){
+  var a=ease(t/0.6), seal=Math.max(0,(t-0.6)/0.4), fr=digest(c,"EcoRI"), ang=angler(c), gg=el("g",{},g);
+  var one=c.segs.length===1;
+  ring(gg,c,x,y,r,{w:small?6:9,frags:fr,explode:1e-9,explodeFn:function(f){ return f.parts[0].k==="I" ? (1-a)*(30+18*(f.a%2000)/1000) : 0; },gapScale:one?(1-a)*5:(1-a)*1.5});
+  if(seal>0) sites(c,"EcoRI").forEach(function(sp){ var p=polar(x,y,r,ang(sp)); spark(gg,p[0],p[1],seal); });
+  if(small) return;
+  txt(gg,x,y+r+22,c.short,{"font-size":16,"font-weight":650});
+  txt(gg,x,y+r+38,c.ligate,{"font-size":12,fill:"var(--muted)"});
+}
+/* Steps 3-4: both orientations side by side, cut with the chosen enzyme. */
+function drawDigest(lt){
+  var enz=S.dig, ec=enz==="EcoRI"?"eco":"bam";
+  lt.innerHTML="<b>3 Cut each clone with <span class='"+ec+"'>"+enz+"</span>:</b> orientation 1 beside orientation 2";
+  var g=el("g",{},map);
+  digestOne(g,byId.F,162,212,96,enz); digestOne(g,byId.R,478,212,96,enz);
+  el("line",{x1:320,y1:40,x2:320,y2:330,stroke:"var(--line)","stroke-width":2,"stroke-dasharray":"6 6"},g);
+  var f=digest(byId.F,enz).map(function(x){return x.len;}).sort().join(), r=digest(byId.R,enz).map(function(x){return x.len;}).sort().join(), same=f===r, d=Math.abs(I-2*S.x);
+  var msg = enz==="EcoRI" ? "Same sizes: EcoRI only releases the insert" : same ? "Dead centre: same sizes, no way to tell" : "Different sizes: the gel tells them apart ("+d+" bp shift)";
+  txt(g,320,452,msg,{"font-size":20,"font-weight":700,fill:same?"var(--bad)":"var(--good)"});
+}
+function digestOne(g,c,cx,cy,r,enz){
+  var fr=digest(c,enz), ang=angler(c), cc=enz==="EcoRI"?"var(--eco)":"var(--bam)";
+  txt(g,cx,30,c.name,{"font-size":17,"font-weight":700});
+  sites(c,enz).forEach(function(sp){
+    var a=ang(sp);
+    for(var i=-2;i<=2;i++){ var p1=polar(cx,cy,24,a+i*0.02), p2=polar(cx,cy,r+38,a+i*0.02);
+      el("line",{x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1],stroke:cc,"stroke-width":i===0?3:1.2,opacity:i===0?0.9:0.35},g); }
+    var lp=polar(cx,cy,r+52,a); txt(g,lp[0],lp[1]+5,enz,{"font-size":13,fill:cc,"font-weight":700});
+  });
+  if(S.cutT<0.02) ring(g,c,cx,cy,r,{w:14});
+  else ring(g,c,cx,cy,r,{w:14,explode:16*S.cutT,frags:fr,labels:S.cutT>0.5,gapScale:S.cutT,labelOut:-36,fs:17});
+  txt(g,cx,cy+6,kb(total(c)),{"font-size":18,"font-weight":700});
+  var y=356, x0=cx-120;
+  fr.slice().sort(function(a,b){return b.len-a.len;}).forEach(function(f){
+    var q=x0; f.parts.forEach(function(pt){ var pw=200*pt.len/5000; el("rect",{x:q,y:y,width:pw,height:14,fill:col(pt.k)},g); q+=pw; });
+    txt(g,q+8,y+13,kb(f.len),{"font-size":16,"font-weight":700,"text-anchor":"start"});
+    y+=26;
+  });
+}
+function describe(f){
+  var v=0,i=0; f.parts.forEach(function(p){ if(p.k==="V") v+=p.len; else i+=p.len; });
+  if(v&&i) return "hybrid ("+(v/1000)+" vec + "+(i/1000)+" ins)";
+  return v ? "vector only" : "insert only";
+}
+
+/* ---------- gel ---------- */
+var gel=document.getElementById("gel");
+var LADDER=[10000,8000,6000,5000,4000,3000,2000,1500,1000,500];
+var GTOP=78, GBOT=500, LMAX=10000, LMIN=400;
+function yOf(bp){ var f=(Math.log10(LMAX)-Math.log10(bp))/(Math.log10(LMAX)-Math.log10(LMIN)); return GTOP+14+f*(GBOT-GTOP-30); }
+function lanes(){ return ["E","F","R"]; }
+function bandsFor(c){
+  var fr=digest(c,S.dig), m={};
+  fr.forEach(function(f){ var b=m[f.len]||(m[f.len]={len:f.len,v:0,i:0,n:0,parts:[]}); b.n++; f.parts.forEach(function(p){ if(p.k==="V") b.v+=p.len; else b.i+=p.len; }); b.parts.push(f.parts); });
+  return Object.keys(m).map(function(k){return m[k];});
+}
+function drawGel(){
+  while(gel.firstChild) gel.removeChild(gel.firstChild);
+  document.getElementById("gelTitle").innerHTML="<b>4 Gel:</b> one lane per clone, each cut with <span class='"+(S.dig==="EcoRI"?"eco":"bam")+"'>"+S.dig+"</span>";
+  var ls=lanes(), n=ls.length+1, X0=78, W=560-X0-12, lw=W/n;
+  var defs=el("defs",{},gel);
+  el("rect",{x:X0-6,y:GTOP-28,width:W+12,height:GBOT-GTOP+40,rx:8,fill:"var(--gel)"},gel);
+  var gt = S.step>=3 ? S.gelT : 0;
+  // ladder
+  var lx=X0+lw*0.12, lwid=lw*0.76;
+  el("rect",{x:lx,y:GTOP-18,width:lwid,height:8,fill:"var(--well)"},gel);
+  txt(gel,X0+lw/2,GTOP-36,"Ladder",{"font-size":13,fill:"var(--muted)"});
+  LADDER.forEach(function(bp){
+    var y=GTOP-14+(yOf(bp)-(GTOP-14))*gt;
+    if(gt>0) el("rect",{x:lx,y:y-2.5,width:lwid,height:5,fill:"var(--gelband)",opacity:bp===3000?0.95:0.6},gel);
+    var ty=yOf(bp); txt(gel,X0-12,ty+5,(bp/1000)+"",{"font-size":14,"text-anchor":"end",fill:"var(--muted)"});
+  });
+  txt(gel,X0-12,GTOP-36,"kb",{"font-size":13,"text-anchor":"end",fill:"var(--muted)"});
+  // sample lanes
+  ls.forEach(function(id,li){
+    var c=byId[id], x=X0+lw*(li+1)+lw*0.12, w=lw*0.76, g=el("g",{class:"lane",tabindex:0,role:"button","aria-label":"Lane: "+c.name},gel);
+    g.addEventListener("click",function(){ S.sel=id; if(S.step<2) setStep(2); else render(); });
+    g.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.stopPropagation(); S.sel=id; if(S.step<2) setStep(2); else render(); } });
+    el("rect",{x:x-lw*0.1,y:GTOP-48,width:w+lw*0.2,height:GBOT-GTOP+70,fill:"transparent"},g);
+    el("rect",{x:x,y:GTOP-18,width:w,height:8,fill:"var(--well)"},g);
+    // lane label: a mini ring plus short name
+    var mg=el("g",{},g); ring(mg,c,x+w/2,GTOP-52,10,{w:4,arrows:false});
+    txt(g,x+w/2,GTOP-30,c.lane||c.short,{"font-size":Math.min(13,lw/4.6),fill:"var(--ink)"});
+    if(gt<=0) return;
+    bandsFor(c).forEach(function(b){
+      var y=GTOP-14+(yOf(b.len)-(GTOP-14))*gt, mass=b.len*b.n, op=Math.min(1,0.35+mass/4500), h=6;
+      var fill="var(--gelband)";
+      if(S.colour){
+        var gid="g"+id+"_"+b.len, lg=el("linearGradient",{id:gid,x1:0,x2:1,y1:0,y2:0},defs), vf=b.v/(b.v+b.i);
+        // insert on the left of a hybrid band, vector on the right, split in proportion to bp
+        var stops = vf===1 ? [[0,"var(--gvec)"],[1,"var(--gvec)"]] : vf===0 ? [[0,"var(--gins)"],[1,"var(--gins)"]]
+          : [[0,"var(--gins)"],[1-vf,"var(--gins)"],[1-vf,"var(--gvec)"],[1,"var(--gvec)"]];
+        stops.forEach(function(s){ el("stop",{offset:s[0],"stop-color":s[1]},lg); });
+        fill="url(#"+gid+")";
+      }
+      el("rect",{x:x,y:y-h/2,width:w,height:h,rx:2,fill:fill,opacity:op},g);
+      if(gt>=1){ txt(g,x+w/2,y-7,(b.len/1000).toFixed(b.len%100===0?1:2)+(b.n>1?" ×2":""),{"font-size":Math.min(14,lw/4.2),fill:"var(--glab)"}); }
+    });
+  });
+  if(S.colour){ txt(gel,X0+W/2,GBOT+14,"Colour is a teaching overlay. A real gel shows one stain: untick Colour overlay.",{"font-size":12,fill:"var(--muted)"}); }
+  else { txt(gel,X0+W/2,GBOT+14,"True view: one stain, so you read sizes, not colours.",{"font-size":12,fill:"var(--muted)"}); }
+}
+
+/* ---------- the sentence under it all ---------- */
+function say(){
+  var p=document.getElementById("say"), f=digest(byId.F,S.dig).map(function(x){return x.len;}).sort(function(a,b){return b-a;}),
+      r=digest(byId.R,S.dig).map(function(x){return x.len;}).sort(function(a,b){return b-a;}), d=Math.abs(I-2*S.x);
+  function ks(a){ return a.map(function(x){return (x/1000).toFixed(x%100===0?1:2);}).join(" + ")+" kb"; }
+  var s;
+  if(S.step===0) s="EcoRI cuts <b>G^AATTC</b> on both strands, four bases apart, so every cut end carries a single-stranded <b>AATT</b> overhang. Vector and insert get the <b>same sticky ends</b>, so nothing fixes which way round the insert goes back in.";
+  else if(S.step===1) s="Any AATT end can pair with any other. The vector can <b>recircularize</b> empty, take one insert <b>either way round</b>, or chain with extra pieces into <b>multi-fragment concatemers</b>, which are usually unstable once transformed. Ligase seals each junction (green). An insert circle has no origin, so it gives no colonies.";
+  else if(S.dig==="EcoRI") s="<span class='eco'>EcoRI</span> just <b>releases the insert</b>: "+ks(f)+" for orientation 1 and "+ks(r)+" for orientation 2. It proves an insert is there, <b>not which way it faces</b>.";
+  else if(d===0) s="<b>Dead centre:</b> the insert's BamHI site sits 500 bp from both ends, so the cut sizes come out the same either way. Both orientations give "+ks(f)+": <b>identical lanes, no answer.</b>";
+  else if(d<=100) s="Orientation 1 gives "+ks(f)+", orientation 2 gives "+ks(r)+". The big bands are only "+d+" bp apart: <b>hard to call</b> on an ordinary agarose gel (the smaller pair may still separate).";
+  else s="<span class='bam'>BamHI</span> cuts once in the vector and once <b>off-centre</b> in the insert. Orientation 1: <b>"+ks(f)+"</b>. Orientation 2: <b>"+ks(r)+"</b>. Different bands, so the gel reads the direction. Both bands are <b>hybrids</b> of vector and insert.";
+  p.innerHTML=s;
+}
+
+/* ---------- picker, controls, timeline ---------- */
+function render(){
+  document.querySelectorAll(".steps button").forEach(function(b){ b.setAttribute("aria-pressed", +b.dataset.step===S.step?"true":"false"); });
+  document.getElementById("xout").textContent=S.x+" bp";
+  document.getElementById("x").setAttribute("aria-valuetext", S.x+" bp from the insert's left end"+(S.x===500?", dead centre":""));
+  drawMap(); drawGel(); say();
+}
+var raf=null;
+function tween(key, dur, done){
+  if(reduce){ S[key]=1; render(); if(done) done(); return; }
+  var t0=performance.now(); cancelAnimationFrame(raf);
+  (function f(now){ S[key]=Math.min(1,(now-t0)/dur); render(); if(S[key]<1) raf=requestAnimationFrame(f); else if(done) done(); })(t0);
+}
+function animateCut(){ tween("cutT", 900); }
+var timer=null;
+function setStep(n){
+  S.step=Math.max(0,Math.min(3,n)); S.cutT=0; S.gelT=0; S.ligT=0;
+  if(S.step===0) tween("cutT",2200, after); else if(S.step===2) tween("cutT",1000, after);
+  else if(S.step===3){ S.cutT=1; tween("gelT",2600, after); } else tween("ligT",3200, after);
+}
+function after(){ if(S.playing){ clearTimeout(timer); timer=setTimeout(function(){ if(!S.playing) return; if(S.step<3) setStep(S.step+1); else { S.playing=false; updPlay(); } }, 2600); } }
+function updPlay(){ document.getElementById("play").textContent=S.playing?"Pause":"Play"; }
+function togglePlay(){ S.playing=!S.playing; updPlay(); if(S.playing){ if(S.step>=3) setStep(0); else after(); } else clearTimeout(timer); }
+function reset(){ S.playing=false; clearTimeout(timer); updPlay(); S.x=200; S.dig="BamHI"; syncInputs(); setStep(0); }
+function syncInputs(){
+  document.getElementById("x").value=S.x;
+  document.querySelectorAll("input[name=dig]").forEach(function(r){ r.checked = r.value===S.dig; });
+  document.getElementById("colour").checked=S.colour;
+}
+document.querySelectorAll(".steps button").forEach(function(b){ b.onclick=function(){ setStep(+b.dataset.step); }; });
+document.getElementById("play").onclick=togglePlay;
+document.getElementById("stepb").onclick=function(){ setStep(S.step<3?S.step+1:0); };
+document.getElementById("reset").onclick=reset;
+document.getElementById("x").oninput=function(e){ S.x=+e.target.value; render(); };
+document.getElementById("centre").onclick=function(){ S.x=500; S.dig="BamHI"; syncInputs(); if(S.step<3) setStep(3); else render(); };
+document.getElementById("offc").onclick=function(){ S.x=200; S.dig="BamHI"; syncInputs(); if(S.step<3) setStep(3); else render(); };
+document.querySelectorAll("input[name=dig]").forEach(function(r){ r.onchange=function(){ S.dig=r.value; if(S.step===2){ S.cutT=0; animateCut(); } else render(); }; });
+document.getElementById("colour").onchange=function(e){ S.colour=e.target.checked; render(); };
+function theme(){ var r=document.documentElement; r.dataset.theme=r.dataset.theme==="dark"?"light":"dark"; document.getElementById("theme").textContent=r.dataset.theme==="dark"?"Light":"Dark"; }
+function full(){ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+document.getElementById("theme").onclick=theme; document.getElementById("full").onclick=full;
+document.addEventListener("keydown",function(e){
+  if(e.target && (e.target.tagName==="INPUT" && e.target.type==="range") && (e.key==="ArrowRight"||e.key==="ArrowLeft")) return;
+  var k=e.key;
+  if(k===" "){ if(e.target.tagName==="BUTTON"||e.target.getAttribute("role")==="button") return; e.preventDefault(); togglePlay(); }
+  else if(k==="ArrowRight"){ e.preventDefault(); setStep(S.step<3?S.step+1:0); }
+  else if(k==="r"||k==="R") reset();
+  else if(k==="f"||k==="F") full();
+  else if(k==="l"||k==="L") theme();
+});
+document.addEventListener("visibilitychange",function(){ if(document.hidden && S.playing){ S.playing=false; clearTimeout(timer); updPlay(); } });
+selfTest();
+syncInputs(); var hs=/step=(\d)/.exec(location.hash); if(hs && hs[1]==="3"){ S.step=3; S.cutT=1; S.gelT=1; render(); } else setStep(hs?+hs[1]:0);   // #step=3 opens on the finished gel
+</script>
+<script data-goatcounter="https://bmsc.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
